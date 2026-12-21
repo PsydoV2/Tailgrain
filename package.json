@@ -1,0 +1,21 @@
+{
+  "name": "tailgrain",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Lightweight, self-hosted log viewer",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "dev": "pnpm --filter @tailgrain/shared build && pnpm --parallel --filter \"./apps/*\" dev",
+    "build": "pnpm -r build",
+    "test": "pnpm --filter @tailgrain/shared build && pnpm -r test",
+    "typecheck": "pnpm --filter @tailgrain/shared build && pnpm -r typecheck",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.0.0"
+  }
+}

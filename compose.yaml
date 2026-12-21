@@ -1,0 +1,34 @@
+# Usually needs no edits: put deviations in .env (see .env.example).
+services:
+  tailgrain:
+    image: ghcr.io/psydov2/tailgrain:1
+    container_name: tailgrain
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${PORT:-8080}:8080"
+    volumes:
+      - ${LOG_PATH:-/var/log}:/logs/main:ro
+      # more folders:
+      # - /opt/app/logs:/logs/app:ro
+      - tailgrain-data:/data
+    group_add: ["${LOG_GROUP:-4}"]
+    # Passes TAILGRAIN_* variables from .env into the container.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # PORT in .env is the port on the host; inside it is always 8080.
+      PORT: "8080"
+      TAILGRAIN_BASE_PATH: ${TAILGRAIN_BASE_PATH:-/}
+    healthcheck:
+      test: ["CMD", "tailgrain", "healthcheck"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 384m
+    restart: unless-stopped
+
+volumes:
+  tailgrain-data:

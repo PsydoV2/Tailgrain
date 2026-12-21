@@ -1,0 +1,9 @@
+.git
+**/node_modules
+**/dist
+**/*.test.ts
+.env
+data
+dev-data
+dev-logs
+tailgrain-settings-*.json

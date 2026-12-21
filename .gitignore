@@ -1,0 +1,15 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+.env.local
+/data/
+/dev-data/
+/dev-logs/
+coverage/
+.playwright-mcp/
+.DS_Store
+Thumbs.db
+# Settings of a private installation
+/tailgrain-settings-*.json
+/examples

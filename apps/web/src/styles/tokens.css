@@ -1,0 +1,136 @@
+/* Tailgrain design tokens. Meaning and rules: docs/brand/README.md */
+:root {
+  /* The header band is ink blue in both themes: it carries the brand. */
+  --ink: #1f2836;
+  --ink-raised: #303c4e;
+  --ink-line: #46556b;
+  --on-ink: #e8ecf2;
+  --on-ink-muted: #a8b4c5;
+  --on-resin: #1a2029;
+
+  --ground: #ebedf0;
+  --sheet: #fbfbfc;
+  --line: #d6dae0;
+  --line-strong: #a3acb8;
+  --hover: #e1e5ea;
+
+  --text: #1a2029;
+  --text-muted: #48515e;
+  --text-subtle: #586270;
+
+  /* Actions on the page. Resin marks the one thing to look at or to press. */
+  --accent: #2b5589;
+  --selected: #d3dfee;
+  --resin: #f5b335;
+  --resin-hover: #ffc557;
+  --hit: #fcdc94;
+
+  --level-info: #48515e;
+  --level-warn: #8a4600;
+  --level-error: #b8232f;
+  --error-wash: #fae9e9;
+  --good: #1d7a45;
+
+  --warning-bg: #fbe6c6;
+  --warning-text: #6e3a00;
+  --danger-bg: #f8dcdc;
+  --danger-text: #8e1a24;
+  --notice-bg: #dbe6f3;
+  --notice-text: #234870;
+
+  --core-ring: #33435a;
+  --core-window: #d8dfe8;
+
+  --shadow: 0 10px 30px -8px rgb(20 28 42 / 35%);
+  --backdrop: rgb(20 28 42 / 50%);
+
+  --radius: 4px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 40px;
+
+  --quick: 120ms;
+  --dur-exit: 160ms; /* keep in sync with EXIT_MS in lib/use-dismiss.ts */
+
+  --font: 'Recursive Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Recursive Variable', ui-monospace, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --ground: #12161d;
+    --sheet: #191f28;
+    --line: #2a323e;
+    --line-strong: #4a5565;
+    --hover: #212936;
+
+    --text: #e4e8ee;
+    --text-muted: #adb6c3;
+    --text-subtle: #8c97a6;
+
+    --accent: #8fbcf0;
+    --selected: #2a3d57;
+    --resin: #f5b335;
+    --resin-hover: #ffc557;
+    --hit: #70500f;
+
+    --level-info: #adb6c3;
+    --level-warn: #f5b06a;
+    --level-error: #ff9a91;
+    --error-wash: #2e2127;
+    --good: #7fd69c;
+
+    --warning-bg: #3d2c12;
+    --warning-text: #f8cf9a;
+    --danger-bg: #48222a;
+    --danger-text: #ffb3b0;
+    --notice-bg: #20334b;
+    --notice-text: #b3d2f5;
+
+    --core-ring: #9db1cc;
+    --core-window: #26303f;
+
+    --shadow: 0 10px 30px -8px rgb(0 0 0 / 60%);
+    --backdrop: rgb(4 6 10 / 65%);
+  }
+}
+
+:root[data-theme='dark'] {
+  --ground: #12161d;
+  --sheet: #191f28;
+  --line: #2a323e;
+  --line-strong: #4a5565;
+  --hover: #212936;
+
+  --text: #e4e8ee;
+  --text-muted: #adb6c3;
+  --text-subtle: #8c97a6;
+
+  --accent: #8fbcf0;
+  --selected: #2a3d57;
+  --resin: #f5b335;
+  --resin-hover: #ffc557;
+  --hit: #70500f;
+
+  --level-info: #adb6c3;
+  --level-warn: #f5b06a;
+  --level-error: #ff9a91;
+  --error-wash: #2e2127;
+  --good: #7fd69c;
+
+  --warning-bg: #3d2c12;
+  --warning-text: #f8cf9a;
+  --danger-bg: #48222a;
+  --danger-text: #ffb3b0;
+  --notice-bg: #20334b;
+  --notice-text: #b3d2f5;
+
+  --core-ring: #9db1cc;
+  --core-window: #26303f;
+
+  --shadow: 0 10px 30px -8px rgb(0 0 0 / 60%);
+  --backdrop: rgb(4 6 10 / 65%);
+}
