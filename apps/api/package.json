@@ -25,7 +25,7 @@
     "zod": "^4.0.0"
   },
   "devDependencies": {
-    "@types/node": "^24.0.0",
+    "@types/node": "^26.6.12",
     "@types/tar-stream": "^3.1.0",
     "@types/yauzl": "^2.10.0",
     "typescript": "^5.9.0",
