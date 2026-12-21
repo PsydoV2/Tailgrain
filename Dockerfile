@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
 # argon2 falls back to compiling its addon when no musl prebuild fits.
 RUN apk add --no-cache python3 make g++
 RUN npm install -g pnpm@12.4.1
@@ -17,7 +17,7 @@ RUN pnpm build
 # Self-contained production copy without symlinks into the workspace.
 RUN pnpm --filter @tailgrain/api deploy --legacy --prod /out/api
 
-FROM node:24-alpine
+FROM node:26-alpine
 RUN apk add --no-cache tini
 WORKDIR /app/api
 COPY --from=build /out/api ./
