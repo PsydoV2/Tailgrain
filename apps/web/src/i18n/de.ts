@@ -273,6 +273,8 @@ export const de: Record<Key, string> = {
   'err.INVALID_CREDENTIALS': 'Benutzername oder Passwort ist falsch.',
   'err.WRONG_PASSWORD': 'Das aktuelle Passwort stimmt nicht.',
   'err.RATE_LIMITED': 'Zu viele Versuche. Probier es in {seconds} Sekunden noch mal.',
+  'err.PUBLIC_URL_MISMATCH': 'Die neue öffentliche Adresse passt nicht zu der Adresse, über die du gerade zugreifst. Damit würdest du dich aussperren. Öffne Tailgrain unter der neuen Adresse und speichere dort.',
+  'err.PASSWORD_CHANGED': 'Das Passwort wurde inzwischen woanders geändert. Melde dich neu an.',
   'err.FORBIDDEN_ORIGIN': 'Die Anfrage wurde abgelehnt, weil die Adresse nicht passt. Setze die öffentliche Adresse (Einstellungen > Allgemein) oder lass deinen Proxy den Host-Header weiterreichen.',
   'err.SETTINGS_CHANGED': 'Die Einstellungen wurden inzwischen anderswo geändert.',
   'err.SETTINGS_READ_ONLY': 'settings.json ist schreibgeschützt.',

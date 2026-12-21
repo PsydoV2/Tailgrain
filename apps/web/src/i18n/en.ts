@@ -271,6 +271,8 @@ export const en = {
   'err.INVALID_CREDENTIALS': 'Wrong username or password.',
   'err.WRONG_PASSWORD': 'The current password is not correct.',
   'err.RATE_LIMITED': 'Too many attempts. Try again in {seconds} seconds.',
+  'err.PUBLIC_URL_MISMATCH': 'The new public address does not match the address you are using right now. Saving it would lock you out. Open Tailgrain at the new address and save it there.',
+  'err.PASSWORD_CHANGED': 'The password was changed elsewhere in the meantime. Sign in again.',
   'err.FORBIDDEN_ORIGIN': 'The request was rejected because the address does not match. Set the public address (Settings > General) or let your proxy pass the Host header.',
   'err.SETTINGS_CHANGED': 'The settings were changed elsewhere in the meantime.',
   'err.SETTINGS_READ_ONLY': 'settings.json is read-only.',
