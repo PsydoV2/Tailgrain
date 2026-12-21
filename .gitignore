@@ -12,4 +12,3 @@ coverage/
 Thumbs.db
 # Settings of a private installation
 /tailgrain-settings-*.json
-/examples

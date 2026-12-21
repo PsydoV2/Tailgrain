@@ -1,0 +1,58 @@
+{
+  "rfc5424.log": {
+    "format": "syslog-rfc5424",
+    "entries": [
+      {
+        "time": "2026-12-21T09:00:00.003Z",
+        "level": "info",
+        "message": "request accepted",
+        "fields": {
+          "facility": 16,
+          "host": "web01",
+          "program": "gateway",
+          "pid": 812,
+          "msgid": "REQ",
+          "meta@32473.request_id": "r-1001"
+        }
+      },
+      {
+        "time": "2026-12-21T09:00:01.120Z",
+        "level": "error",
+        "message": "upstream timeout",
+        "fields": {
+          "facility": 16,
+          "host": "web01",
+          "program": "gateway",
+          "pid": 812,
+          "msgid": "REQ",
+          "meta@32473.request_id": "r-1001"
+        }
+      }
+    ]
+  },
+  "syslog": {
+    "format": "syslog-rfc3164",
+    "entries": [
+      {
+        "time": "2026-12-21T09:00:00.000Z",
+        "level": null,
+        "message": "Started Daily cleanup.",
+        "fields": {
+          "host": "web01",
+          "program": "systemd",
+          "pid": 1
+        }
+      },
+      {
+        "time": "2026-12-21T09:02:11.000Z",
+        "level": null,
+        "message": "Failed password for invalid user admin from 192.0.2.66 port 50122 ssh2",
+        "fields": {
+          "host": "web01",
+          "program": "sshd",
+          "pid": 2201
+        }
+      }
+    ]
+  }
+}

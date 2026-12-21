@@ -1,0 +1,27 @@
+{
+  "laravel-2026-12-21.log": {
+    "format": "monolog",
+    "entries": [
+      {
+        "time": "2026-12-21T09:00:00.000Z",
+        "level": "info",
+        "message": "Order placed {\"order_id\":1042,\"user\":{\"id\":17}}",
+        "fields": {
+          "channel": "production",
+          "order_id": 1042,
+          "user.id": 17
+        }
+      },
+      {
+        "time": "2026-12-21T09:00:04.000Z",
+        "level": "error",
+        "message": "Payment provider unreachable {\"order_id\":1042,\"attempt\":2}",
+        "fields": {
+          "channel": "production",
+          "order_id": 1042,
+          "attempt": 2
+        }
+      }
+    ]
+  }
+}

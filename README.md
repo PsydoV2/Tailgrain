@@ -11,7 +11,7 @@ A lightweight, self-hosted log viewer. Mount a folder, start one container, sear
 - **Your own formats and folder structures** by clicking and marking, without writing a regex.
 - **One container, no database, no index, no telemetry**, no outgoing connections. Logs are mounted read-only.
 
-> Status: pre-release. The image is not published yet; build it with `docker build -t tailgrain .`
+> Status: test release `0.1.0-rc.1`. With Compose, set `IMAGE_TAG=0.1.0-rc.1` in `.env`.
 
 ## Quick start
 
@@ -20,7 +20,7 @@ docker run -d --name tailgrain \
   -p 127.0.0.1:8080:8080 \
   -v /var/log:/logs:ro \
   -v tailgrain-data:/data \
-  ghcr.io/psydov2/tailgrain:1
+  ghcr.io/psydov2/tailgrain:0.1.0-rc.1
 
 docker logs tailgrain   # shows the setup code
 ```

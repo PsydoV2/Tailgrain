@@ -1,0 +1,7 @@
+2026-12-21T10:00:00.123+01:00  INFO 4711 --- [shop] [           main] com.example.shop.ShopApplication         : Started ShopApplication in 2.4 seconds
+2026-12-21T10:00:05.456+01:00 ERROR 4711 --- [shop] [nio-8080-exec-1] c.e.shop.OrderController                 : Order failed order_id=1042
+java.lang.IllegalStateException: stock is empty
+	at com.example.shop.OrderService.place(OrderService.java:42)
+Caused by: java.sql.SQLException: timeout
+	... 12 more
+2026-12-21T10:00:06.000+01:00  WARN 4711 --- [shop] [nio-8080-exec-2] c.e.shop.OrderController                 : Retrying

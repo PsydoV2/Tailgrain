@@ -1,0 +1,2 @@
+2026/12/21 10:00:07 [error] 31#31: *18 open() "/usr/share/nginx/html/missing" failed (2: No such file or directory), client: 192.0.2.31, server: shop.example.test, request: "GET /missing HTTP/1.1", host: "shop.example.test"
+2026/12/21 10:01:12 [warn] 31#31: *22 upstream server temporarily disabled, client: 192.0.2.24, server: shop.example.test

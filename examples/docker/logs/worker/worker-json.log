@@ -1,0 +1,4 @@
+{"log":"2026-12-21 10:00:00,000 - worker - INFO - job started job_id=17\n","stream":"stdout","time":"2026-12-21T10:00:00.000500000Z"}
+{"log":"2026-12-21 10:00:02,000 - worker - ERROR - job failed job_id=17\n","stream":"stderr","time":"2026-12-21T10:00:02.000500000Z"}
+{"log":"Traceback (most recent call last):\n","stream":"stderr","time":"2026-12-21T10:00:02.000600000Z"}
+{"log":"ValueError: empty payload\n","stream":"stderr","time":"2026-12-21T10:00:02.000700000Z"}

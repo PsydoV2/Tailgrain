@@ -1,0 +1,2 @@
+<134>1 2026-12-21T10:00:00.003+01:00 web01 gateway 812 REQ [meta@32473 request_id="r-1001"] request accepted
+<131>1 2026-12-21T10:00:01.120+01:00 web01 gateway 812 REQ [meta@32473 request_id="r-1001"] upstream timeout

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "general": { "timezone": "Europe/Berlin" },
+  "sources": [
+    {
+      "name": "shop-apps",
+      "root": "/logs/daily-folders",
+      "paths": ["{app}/{date:%Y-%m-%d}/{level}.log"],
+      "format": "auto"
+    }
+  ],
+  "formats": [
+    {
+      "name": "shop-line",
+      "type": "regex",
+      "regex": "^(?<time>\\d\\d\\.\\d\\d\\.\\d{4} \\d\\d:\\d\\d:\\d\\d) \\[(?<id>[A-Z]+-\\d+)\\] (?<message>.*)$",
+      "time_format": "%d.%m.%Y %H:%M:%S",
+      "key_values": { "separator": " " }
+    }
+  ]
+}

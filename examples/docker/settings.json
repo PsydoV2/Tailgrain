@@ -1,0 +1,4 @@
+{
+  "version": 1,
+  "sources": [{ "name": "docker", "root": "/logs/docker", "paths": ["{container}/{file}-json.log"] }]
+}

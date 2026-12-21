@@ -1,0 +1,2 @@
+{"log":"{\"level\":30,\"time\":1797847200000,\"msg\":\"listening\",\"port\":3000}\n","stream":"stdout","time":"2026-12-21T10:00:00.001000000Z"}
+{"log":"{\"level\":50,\"time\":1797847205000,\"msg\":\"request failed\",\"request_id\":\"r-1001\"}\n","stream":"stderr","time":"2026-12-21T10:00:05.001000000Z"}

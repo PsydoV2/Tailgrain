@@ -1,0 +1,30 @@
+{
+  "application.log": {
+    "format": "logback",
+    "entries": [
+      {
+        "time": "2026-12-21T09:00:00.123Z",
+        "level": "info",
+        "message": "Started ShopApplication in 2.4 seconds",
+        "fields": {
+          "pid": 4711,
+          "app": "shop",
+          "thread": "main",
+          "logger": "com.example.shop.ShopApplication"
+        }
+      },
+      {
+        "time": "2026-12-21T09:00:05.456Z",
+        "level": "error",
+        "message": "Order failed order_id=1042",
+        "fields": {
+          "pid": 4711,
+          "app": "shop",
+          "thread": "nio-8080-exec-1",
+          "logger": "c.e.shop.OrderController",
+          "order_id": 1042
+        }
+      }
+    ]
+  }
+}

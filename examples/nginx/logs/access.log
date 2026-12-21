@@ -1,0 +1,3 @@
+192.0.2.10 - - [21/Dec/2026:10:00:00 +0000] "GET / HTTP/1.1" 200 612 "-" "Mozilla/5.0"
+192.0.2.24 - alice [21/Dec/2026:10:00:03 +0000] "POST /api/orders HTTP/1.1" 201 87 "https://shop.example.test/cart" "Mozilla/5.0"
+192.0.2.31 - - [21/Dec/2026:10:00:07 +0000] "GET /missing HTTP/1.1" 404 153 "-" "curl/8.5.0"

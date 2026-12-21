@@ -1,0 +1,56 @@
+{
+  "orders/2026-12-20/error.log": {
+    "format": "shop-line",
+    "entries": [
+      {
+        "time": "2026-12-20T08:00:05.000Z",
+        "level": null,
+        "message": "payment rejected customer=21 code=402",
+        "fields": {
+          "id": "ORD-10483",
+          "customer": 21,
+          "code": 402
+        }
+      }
+    ]
+  },
+  "orders/2026-12-20/info.log": {
+    "format": "shop-line",
+    "entries": [
+      {
+        "time": "2026-12-20T08:00:00.000Z",
+        "level": null,
+        "message": "order accepted customer=17 total=129.9",
+        "fields": {
+          "id": "ORD-10482",
+          "customer": 17,
+          "total": 129.9
+        }
+      },
+      {
+        "time": "2026-12-20T08:00:02.000Z",
+        "level": null,
+        "message": "invoice created invoice=2026-0042",
+        "fields": {
+          "id": "ORD-10482",
+          "invoice": "2026-0042"
+        }
+      }
+    ]
+  },
+  "shipping/2026-12-21/info.log": {
+    "format": "shop-line",
+    "entries": [
+      {
+        "time": "2026-12-21T06:30:00.000Z",
+        "level": null,
+        "message": "parcel handed over carrier=example tracking=000123",
+        "fields": {
+          "id": "ORD-10482",
+          "carrier": "example",
+          "tracking": "000123"
+        }
+      }
+    ]
+  }
+}

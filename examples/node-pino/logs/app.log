@@ -1,0 +1,3 @@
+{"level":30,"time":1797847200000,"pid":1,"hostname":"api-1","msg":"server listening","port":3000}
+{"level":40,"time":1797847201500,"pid":1,"hostname":"api-1","req":{"id":"r-1001","method":"GET","url":"/orders"},"msg":"slow request","duration_ms":2300}
+{"level":50,"time":1797847202000,"pid":1,"hostname":"api-1","err":{"type":"Error","message":"connection reset"},"msg":"request failed"}

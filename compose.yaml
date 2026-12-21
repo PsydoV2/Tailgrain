@@ -1,7 +1,7 @@
 # Usually needs no edits: put deviations in .env (see .env.example).
 services:
   tailgrain:
-    image: ghcr.io/psydov2/tailgrain:1
+    image: ghcr.io/psydov2/tailgrain:${IMAGE_TAG:-0.1}
     container_name: tailgrain
     ports:
       - "${BIND_ADDRESS:-127.0.0.1}:${PORT:-8080}:8080"

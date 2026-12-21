@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "general": { "timezone": "Europe/Berlin" },
+  "sources": [{ "name": "laravel", "root": "/logs/laravel" }]
+}

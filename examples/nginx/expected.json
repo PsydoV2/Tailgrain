@@ -1,0 +1,68 @@
+{
+  "access.log": {
+    "format": "apache-access",
+    "entries": [
+      {
+        "time": "2026-12-21T10:00:00.000Z",
+        "level": null,
+        "message": "GET / HTTP/1.1",
+        "fields": {
+          "ip": "192.0.2.10",
+          "method": "GET",
+          "path": "/",
+          "protocol": "HTTP/1.1",
+          "status": 200,
+          "bytes": 612,
+          "user_agent": "Mozilla/5.0"
+        }
+      },
+      {
+        "time": "2026-12-21T10:00:03.000Z",
+        "level": null,
+        "message": "POST /api/orders HTTP/1.1",
+        "fields": {
+          "ip": "192.0.2.24",
+          "user": "alice",
+          "method": "POST",
+          "path": "/api/orders",
+          "protocol": "HTTP/1.1",
+          "status": 201,
+          "bytes": 87,
+          "referer": "https://shop.example.test/cart",
+          "user_agent": "Mozilla/5.0"
+        }
+      }
+    ]
+  },
+  "error.log": {
+    "format": "nginx-error",
+    "entries": [
+      {
+        "time": "2026-12-21T10:00:07.000Z",
+        "level": "error",
+        "message": "open() \"/usr/share/nginx/html/missing\" failed (2: No such file or directory), client: 192.0.2.31, server: shop.example.test, request: \"GET /missing HTTP/1.1\", host: \"shop.example.test\"",
+        "fields": {
+          "pid": 31,
+          "tid": 31,
+          "connection": 18,
+          "client": "192.0.2.31",
+          "server": "shop.example.test",
+          "request": "GET /missing HTTP/1.1",
+          "host": "shop.example.test"
+        }
+      },
+      {
+        "time": "2026-12-21T10:01:12.000Z",
+        "level": "warn",
+        "message": "upstream server temporarily disabled, client: 192.0.2.24, server: shop.example.test",
+        "fields": {
+          "pid": 31,
+          "tid": 31,
+          "connection": 22,
+          "client": "192.0.2.24",
+          "server": "shop.example.test"
+        }
+      }
+    ]
+  }
+}

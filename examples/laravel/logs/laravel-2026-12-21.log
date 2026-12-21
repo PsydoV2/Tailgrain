@@ -1,0 +1,6 @@
+[2026-12-21 10:00:00] production.INFO: Order placed {"order_id":1042,"user":{"id":17}} 
+[2026-12-21 10:00:04] production.ERROR: Payment provider unreachable {"order_id":1042,"attempt":2} 
+[stacktrace]
+#0 /var/www/app/Services/Payment.php(48): App\\Http\\Client->post()
+#1 {main}
+[2026-12-21 10:01:00] production.WARNING: Retry scheduled {"order_id":1042} 

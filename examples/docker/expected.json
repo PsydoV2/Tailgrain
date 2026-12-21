@@ -1,0 +1,50 @@
+{
+  "api/api-json.log": {
+    "format": "docker-json",
+    "entries": [
+      {
+        "time": "2026-12-21T10:00:00.000Z",
+        "level": "info",
+        "message": "listening",
+        "fields": {
+          "port": 3000,
+          "stream": "stdout"
+        }
+      },
+      {
+        "time": "2026-12-21T10:00:05.000Z",
+        "level": "error",
+        "message": "request failed",
+        "fields": {
+          "request_id": "r-1001",
+          "stream": "stderr"
+        }
+      }
+    ]
+  },
+  "worker/worker-json.log": {
+    "format": "docker-json",
+    "entries": [
+      {
+        "time": "2026-12-21T10:00:00.000Z",
+        "level": "info",
+        "message": "job started job_id=17",
+        "fields": {
+          "logger": "worker",
+          "job_id": 17,
+          "stream": "stdout"
+        }
+      },
+      {
+        "time": "2026-12-21T10:00:02.000Z",
+        "level": "error",
+        "message": "job failed job_id=17",
+        "fields": {
+          "logger": "worker",
+          "job_id": 17,
+          "stream": "stderr"
+        }
+      }
+    ]
+  }
+}
