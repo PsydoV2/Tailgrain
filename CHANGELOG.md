@@ -2,6 +2,11 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com), versions: [SemVer](https://semver.org).
 
+## Unreleased
+
+- `compose.yaml` is now `docker-compose.yaml` and uses the image tag `latest`, so that `docker compose pull` always
+  gets the newest release. Replace your existing Compose file instead of keeping both.
+
 ## 0.2.0 - 2026-12-22
 
 - The start page tells you when a new release is out. For this the server asks GitHub once a day, without sending

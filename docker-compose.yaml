@@ -1,9 +1,11 @@
 # Usually needs no edits: put deviations in .env (see .env.example).
 services:
   tailgrain:
-    image: ghcr.io/psydov2/tailgrain:${IMAGE_TAG:-0.2}
+    image: ghcr.io/psydov2/tailgrain:latest
     container_name: tailgrain
     ports:
+      # Bound to loopback, not 0.0.0.0: put a reverse proxy in front to expose
+      # this beyond the host
       - "${BIND_ADDRESS:-127.0.0.1}:${PORT:-8080}:8080"
     volumes:
       - ${LOG_PATH:-/var/log}:/logs/main:ro

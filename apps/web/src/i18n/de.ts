@@ -192,7 +192,7 @@ export const de: Record<Key, string> = {
   'set.reload': 'Neu laden',
   'set.reapply': 'Meine Änderungen anwenden',
   'src.root': 'Ordner',
-  'src.rootHelp': 'Eingebundene Ordner unter /logs. Für einen weiteren Ordner ergänze eine Zeile wie diese in der compose.yaml und starte neu:',
+  'src.rootHelp': 'Eingebundene Ordner unter /logs. Für einen weiteren Ordner ergänze eine Zeile wie diese in der docker-compose.yaml und starte neu:',
   'src.paths': 'Pfadmuster',
   'src.pathsHelp': 'Leer = alle Dateien. Baue unten ein Muster per Klick oder schreibe eins.',
   'src.excludes': 'Ausgeschlossene Pfade',

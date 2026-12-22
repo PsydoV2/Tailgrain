@@ -31,11 +31,11 @@ names the files and the group; add it with `--group-add <gid>`, or as `LOG_GROUP
 
 ### Docker Compose
 
-Take [`compose.yaml`](compose.yaml), and [`.env.example`](.env.example) as `.env` if you need other
+Take [`docker-compose.yaml`](docker-compose.yaml), and [`.env.example`](.env.example) as `.env` if you need other
 values than the defaults. Further folders are one more line each below `volumes`.
 
-Tailgrain tells you when a new release is out. To update, set the new version in `compose.yaml` (or `IMAGE_TAG` in
-`.env`), then run `docker compose pull && docker compose up -d`. Settings stay in the volume.
+Tailgrain tells you when a new release is out. To update, run `docker compose pull && docker compose up -d`.
+Settings stay in the volume. To stay on one version, replace `latest` in `docker-compose.yaml`, for example with `0.2`.
 
 To reach Tailgrain from outside, put it behind HTTPS: [reverse proxy guide](docs/reverse-proxy.md).
 

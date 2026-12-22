@@ -287,7 +287,7 @@ TAILGRAIN_BASE_PATH=/
 - Login abschalten geht nur hier (`TAILGRAIN_AUTH=off`), damit es nicht aus Versehen passiert
 
 **Grenze der Oberfläche:** Ein Container kann sich keine neuen Ordner vom Server holen. Für
-weitere Log-Ordner zeigt Tailgrain deshalb die passende Zeile für die `compose.yaml` zum
+weitere Log-Ordner zeigt Tailgrain deshalb die passende Zeile für die `docker-compose.yaml` zum
 Kopieren. Nach dem Neustart erscheint der Ordner automatisch in der Auswahl.
 
 ### 6.4 `settings.json`
@@ -391,7 +391,7 @@ nie nötig. In JSON müssen Backslashes in Regex doppelt stehen, die Oberfläche
 4. In einer Beispielzeile Zeit, Level und ID markieren
 
 Neue Apps im selben Ordner erscheinen automatisch. Backends an anderen Orten brauchen eine
-weitere Zeile in der `compose.yaml` und danach dieselben Schritte.
+weitere Zeile in der `docker-compose.yaml` und danach dieselben Schritte.
 
 ## 7. Suchen
 
@@ -537,12 +537,12 @@ deshalb auch ohne Fachwissen sicher sein.
 
 ## 11. Deployment
 
-Diese `compose.yaml` muss man normalerweise nicht bearbeiten, Abweichungen stehen in der `.env`:
+Diese `docker-compose.yaml` muss man normalerweise nicht bearbeiten, Abweichungen stehen in der `.env`:
 
 ```yaml
 services:
   tailgrain:
-    image: ghcr.io/psydov2/tailgrain:1
+    image: ghcr.io/psydov2/tailgrain:latest
     container_name: tailgrain
     ports:
       - "${BIND_ADDRESS:-127.0.0.1}:${PORT:-8080}:8080"

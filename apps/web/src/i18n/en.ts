@@ -190,7 +190,7 @@ export const en = {
   'set.reload': 'Reload',
   'set.reapply': 'Reapply my changes',
   'src.root': 'Folder',
-  'src.rootHelp': 'Mounted folders below /logs. For another folder add a line like this to compose.yaml and restart:',
+  'src.rootHelp': 'Mounted folders below /logs. For another folder add a line like this to docker-compose.yaml and restart:',
   'src.paths': 'Path patterns',
   'src.pathsHelp': 'Empty = all files. Build a pattern by clicking below or write one.',
   'src.excludes': 'Excluded paths',
