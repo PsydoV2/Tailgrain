@@ -2,12 +2,13 @@ import { useState, type ComponentType, type SVGProps } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { Entry, EntryResponse, FieldFilter } from '@tailgrain/shared';
 import { api } from '../lib/api';
+import { levelClass } from '../lib/level';
 import { formatTime } from '../lib/time';
 import { useFocusTrap } from '../lib/use-focus-trap';
 import { t } from '../i18n';
 import { CopyButton, ErrorNotice } from '../components/ui';
 import { IconChevronDown, IconChevronUp, IconFilter, IconLink, IconMinus, IconX } from '../components/icons';
-import { Highlighted, levelClass } from './Results';
+import { Highlighted } from './Results';
 
 interface Props {
   entry: Entry;
@@ -100,7 +101,7 @@ export function Detail({ entry, zone, linkFields, terms, caseSensitive, onClose,
       </dl>
 
       <h3>{t('detail.path')}</h3>
-      <p className="mono">{shown.file} <CopyButton text={shown.file} /></p>
+      <div className="file-path"><span className="mono">{shown.file}</span><CopyButton text={shown.file} /></div>
 
       {context === 0 ? (
         <button type="button" className="btn" onClick={() => setAround(entry.ref)}>{t('detail.context')}</button>

@@ -21,6 +21,7 @@ export function registerAuthRoutes(app: FastifyInstance, deps: Deps): void {
       authDisabled: !auth.enabled,
       language: store.get().general.language,
       warnings: authenticated ? collectWarnings(deps, request) : [],
+      update: authenticated ? (deps.updates?.available() ?? null) : null,
     };
   };
 

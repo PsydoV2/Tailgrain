@@ -9,6 +9,7 @@ import { loadConfig } from '../config.ts';
 import type { LiveListener, SearchApi } from '../contracts.ts';
 import { buildServer } from '../server.ts';
 import { SettingsStore } from '../settings/store.ts';
+import type { UpdateCheck } from '../updates.ts';
 
 export const PASSWORD = 'correct horse battery';
 
@@ -35,7 +36,7 @@ export function fakeSearch() {
   return { api, listeners };
 }
 
-export async function testServer(env: Record<string, string> = {}, dirs?: { data: string; logs: string; web: string }) {
+export async function testServer(env: Record<string, string> = {}, dirs?: { data: string; logs: string; web: string }, updates?: UpdateCheck) {
   const root = mkdtempSync(path.join(os.tmpdir(), 'tailgrain-'));
   const paths = dirs ?? { data: path.join(root, 'data'), logs: path.join(root, 'logs'), web: path.join(root, 'web') };
   if (!dirs) {
@@ -54,7 +55,7 @@ export async function testServer(env: Record<string, string> = {}, dirs?: { data
     print: (text) => printed.push(text), sleep: async () => {},
   });
   const search = fakeSearch();
-  const app = await buildServer({ config, store, auth, search: search.api });
+  const app = await buildServer({ config, store, auth, search: search.api, updates });
   const code = () => {
     auth.ensureCode();
     return /code: {2}([A-Z0-9-]+)/.exec(printed.join('').split('Tailgrain setup ').at(-1)!)![1]!;

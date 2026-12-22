@@ -9,6 +9,27 @@ export interface Mark {
   name: string;
 }
 
+export interface Range { start: number; end: number }
+
+/** The selected text without the spaces around it, which a double click often adds. */
+export function trimRange(text: string, { start, end }: Range): Range | null {
+  const value = text.slice(start, end);
+  if (!value.trim()) return null;
+  return { start: start + value.length - value.trimStart().length, end: end - (value.length - value.trimEnd().length) };
+}
+
+/** Cuts the sample at every mark and at the selection, for highlighting. */
+export function segments(sample: string, marks: Mark[], selection: Range | null): { text: string; mark: string | null; selected: boolean }[] {
+  const ranges: Range[] = selection ? [...marks, selection] : marks;
+  const cuts = [...new Set([0, sample.length, ...ranges.flatMap((r) => [r.start, r.end])])].sort((a, b) => a - b);
+  const covers = (r: Range | null, at: number) => !!r && r.start <= at && at < r.end;
+  return cuts.slice(0, -1).map((at, i) => ({
+    text: sample.slice(at, cuts[i + 1]),
+    mark: marks.find((m) => covers(m, at))?.name ?? null,
+    selected: covers(selection, at),
+  }));
+}
+
 export const isGroupName = (name: string): boolean => /^[A-Za-z_]\w*$/.test(name);
 
 const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

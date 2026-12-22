@@ -2,13 +2,13 @@ import { useState } from 'react';
 import type { MetaResponse } from '@tailgrain/shared';
 import { emptyQuery, type QueryState } from '../lib/url-state';
 import { formatFieldFilter, parseFieldFilter } from '../lib/field-filter';
+import { levelClass } from '../lib/level';
 import { formatTime, fromLocalInput, toLocalInput } from '../lib/time';
 import { t, type Key } from '../i18n';
 import { CommitInput, Field, MultiSelect } from '../components/ui';
 import { Popover } from '../components/Popover';
 import { Select } from '../components/Select';
 import { IconSearch, IconX } from '../components/icons';
-import { levelClass } from './Results';
 
 const RANGES = ['15m', '1h', '24h', '7d', 'all', 'custom'];
 
@@ -109,7 +109,7 @@ export function Chips({ query, meta, onChange }: Props) {
     ...(f.q ? [{ key: 'q', text: f.regex ? `/${f.q}/` : `"${f.q}"`, remove: without({ q: '' }) }] : []),
     ...(f.exclude ? [{ key: 'x', text: t('filter.not', { text: f.exclude }), remove: without({ exclude: '' }) }] : []),
     ...f.sources.map((v) => ({ key: `s:${v}`, text: v, remove: without({ sources: f.sources.filter((x) => x !== v) }) })),
-    ...f.levels.map((v) => ({ key: `lv:${v}`, text: v, remove: without({ levels: f.levels.filter((x) => x !== v) }) })),
+    ...f.levels.map((v) => ({ key: `lv:${v}`, text: v.toUpperCase(), remove: without({ levels: f.levels.filter((x) => x !== v) }) })),
     ...Object.entries(f.labels).flatMap(([label, values]) => values.map((v) => ({
       key: `l:${label}:${v}`, text: `${label}: ${v}`,
       remove: () => {

@@ -22,6 +22,8 @@ export interface Config {
   auth: boolean;
   passwordHashFile: string | null;
   username: string;
+  /** `dev` unless built as a release image. */
+  version: string;
   dataDir: string;
   logsDir: string;
   webDir: string;
@@ -71,6 +73,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
         const bad = list.find((entry) => !isProxyEntry(entry));
         if (bad !== undefined) throw new ConfigError(`${variable}: "${bad}" is not an IP or CIDR range`);
         value = list;
+      } else if (key === 'update_check') {
+        value = { on: true, true: true, off: false, false: false }[raw.toLowerCase()];
+        if (value === undefined) throw new ConfigError(`${variable} must be "on" or "off", got "${raw}"`);
       } else if (section === 'limits' && key !== 'search_timeout') {
         value = Number(raw);
       }
@@ -103,6 +108,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     auth: auth === 'on',
     passwordHashFile,
     username: get('TAILGRAIN_USERNAME') ?? 'admin',
+    version: get('APP_VERSION') ?? 'dev',
     dataDir: dir('TAILGRAIN_DATA_DIR', '/data', 'dev-data'),
     logsDir: dir('TAILGRAIN_LOGS_DIR', '/logs', 'dev-logs'),
     webDir: get('TAILGRAIN_WEB_DIR') ? path.resolve(get('TAILGRAIN_WEB_DIR')!) : path.resolve(here, '../../web/dist'),

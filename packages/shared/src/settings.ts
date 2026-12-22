@@ -52,6 +52,8 @@ export const generalSchema = z.object({
   language: z.enum(['auto', 'en', 'de']).default('auto'),
   /** IPs or CIDR ranges. */
   trusted_proxies: z.array(z.string().trim().min(1).max(64)).max(64).default([]),
+  /** Ask GitHub once a day for a new release. */
+  update_check: z.boolean().default(true),
 });
 
 /** Duration such as `500ms`, `30s`, `2m`. */

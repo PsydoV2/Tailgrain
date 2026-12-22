@@ -1,11 +1,10 @@
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
 import type { Entry } from '@tailgrain/shared';
 import { splitHighlights } from '../lib/highlight';
+import { columnTracks } from '../lib/columns';
+import { levelClass } from '../lib/level';
 import { formatTime } from '../lib/time';
 import { t } from '../i18n';
-
-const KNOWN = ['trace', 'debug', 'info', 'warn', 'error', 'fatal'];
-export const levelClass = (level: string | null): string => `level level-${!level ? 'none' : KNOWN.includes(level) ? level : 'other'}`;
 
 export function Highlighted({ text, terms, caseSensitive }: { text: string; terms: string[]; caseSensitive: boolean }) {
   if (!terms.length) return text;
@@ -35,7 +34,7 @@ const Row = memo(function Row({ entry, zone, columns, template, terms, caseSensi
         </span>
         <span className={levelClass(entry.level)}>{entry.level?.toUpperCase() ?? '–'}</span>
         <span className="cell-source" title={entry.file}>{entry.source}</span>
-        {columns.map((c) => <span key={c} className="cell-field" title={c}>{String(entry.fields[c] ?? '')}</span>)}
+        {columns.map((c) => <span key={c} className="cell-field" title={`${c}: ${String(entry.fields[c] ?? '')}`}>{String(entry.fields[c] ?? '')}</span>)}
         <span className="cell-message">
           <Highlighted text={entry.message} terms={terms} caseSensitive={caseSensitive} />
           {entry.truncated && <span className="subtle"> ({t('results.truncated')})</span>}
@@ -45,15 +44,15 @@ const Row = memo(function Row({ entry, zone, columns, template, terms, caseSensi
   );
 });
 
-type ResultsProps = Omit<RowProps, 'entry' | 'template' | 'selected'> & { entries: Entry[]; selected: string | null };
+type ResultsProps = Omit<RowProps, 'entry' | 'template' | 'selected'> & { entries: Entry[]; selected: string | null; /** Off: messages stay on their line and the list scrolls sideways. */ wrap: boolean };
 
-export function Results({ entries, columns, selected, ...rest }: ResultsProps) {
-  const template = ['15.5em', '5em', 'minmax(0, 7em)', ...columns.map(() => 'minmax(0, 10em)'), 'minmax(0, 1fr)'].join(' ');
+export function Results({ entries, columns, selected, wrap, ...rest }: ResultsProps) {
+  const { template, minWidth } = useMemo(() => columnTracks(entries, columns, wrap), [entries, columns, wrap]);
   return (
-    <div className="results">
+    <div className={`results ${wrap ? '' : 'is-nowrap'}`} style={{ minWidth }}>
       <div className="row row-head" style={{ gridTemplateColumns: template }} aria-hidden="true">
-        <span>{t('results.time')}</span><span>{t('results.level')}</span><span>{t('results.source')}</span>
-        {columns.map((c) => <span key={c}>{c}</span>)}
+        <span className="cell-time">{t('results.time')}</span><span>{t('results.level')}</span><span>{t('results.source')}</span>
+        {columns.map((c) => <span key={c} title={c}>{c}</span>)}
         <span>{t('results.message')}</span>
       </div>
       <ul aria-label={t('results.label')}>

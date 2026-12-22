@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { settingsSchema, type Limits, type MetaResponse, type Preset, type Settings, type SettingsHistoryResponse, type View } from '@tailgrain/shared';
 import { api, apiUrl } from '../../lib/api';
@@ -10,6 +10,7 @@ import { Check, CsvInput, ErrorNotice, Field, Lines, Notice } from '../../compon
 import { Select } from '../../components/Select';
 import { Popup } from '../../components/Popup';
 import { LoadingState } from '../../components/LoadingState';
+import { IconDownload, IconUpload } from '../../components/icons';
 import { Chips, FilterFields } from '../FilterBar';
 import { Master } from './Master';
 import { TimezoneInput } from './SourcesTab';
@@ -132,6 +133,10 @@ export function GeneralTab({ draft, change, locked, query }: TabProps) {
       <Field label={t('gen.proxies')} help={help('trusted_proxies')}>
         {(id) => <Lines id={id} disabled={!!lock('trusted_proxies')} value={g.trusted_proxies} onChange={(trusted_proxies) => set({ trusted_proxies })} />}
       </Field>
+      <div className="field">
+        <Check label={t('gen.updates')} disabled={!!lock('update_check')} checked={g.update_check} onChange={(update_check) => set({ update_check })} />
+        <span className="subtle">{help('update_check', t('gen.updatesHelp'))}</span>
+      </div>
     </div>
   );
 }
@@ -210,9 +215,8 @@ const show = (v: unknown) => (v === undefined ? '–' : JSON.stringify(v));
 export function TransferTab({ draft, readOnly, onImport }: { draft: Settings; readOnly: boolean; onImport: (s: Settings) => void }) {
   const [incoming, setIncoming] = useState<Settings | null>(null);
   const [error, setError] = useState('');
-  const read = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
+  const [over, setOver] = useState(false);
+  const read = async (file: File | undefined) => {
     if (!file) return;
     setError('');
     try {
@@ -224,8 +228,24 @@ export function TransferTab({ draft, readOnly, onImport }: { draft: Settings; re
   const changes = incoming ? diffValues(draft, incoming) : [];
   return (
     <div className="stack">
-      <a className="btn" href={apiUrl('api/settings/export')} download="settings.json">{t('transfer.export')}</a>
-      {!readOnly && <label className="field">{t('transfer.import')}<input type="file" accept=".json,application/json" onChange={(e) => void read(e)} /></label>}
+      <section className="panel transfer">
+        <div><h2>{t('transfer.exportTitle')}</h2><p className="muted">{t('transfer.exportHelp')}</p></div>
+        <a className="btn" href={apiUrl('api/settings/export')} download="settings.json"><IconDownload /> {t('transfer.export')}</a>
+      </section>
+      {!readOnly && (
+        <section className="panel stack">
+          <div><h2>{t('transfer.import')}</h2><p className="muted">{t('transfer.importHelp')}</p></div>
+          {/* The input stays in the label, so that keyboard and screen readers use the native control. */}
+          <label className={`dropzone ${over ? 'is-over' : ''}`}
+            onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
+            onDrop={(e) => { e.preventDefault(); setOver(false); void read(e.dataTransfer.files[0]); }}>
+            <input type="file" className="sr-only" accept=".json,application/json" aria-label={t('transfer.choose')}
+              onChange={(e) => { const file = e.target.files?.[0]; void read(file); e.target.value = ''; }} />
+            <IconUpload />
+            <span><strong>{t('transfer.choose')}</strong> {t('transfer.drop')}</span>
+          </label>
+        </section>
+      )}
       {error && <Notice tone="danger">{t('transfer.invalid', { message: error })}</Notice>}
       {incoming && (
         <Popup title={t('transfer.import')} onClose={() => setIncoming(null)}

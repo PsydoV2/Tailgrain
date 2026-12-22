@@ -7,6 +7,7 @@ import { Auth } from './auth/auth.ts';
 import { ConfigError, loadConfig, type Config } from './config.ts';
 import { buildServer } from './server.ts';
 import { SettingsStore } from './settings/store.ts';
+import { UpdateCheck } from './updates.ts';
 
 export function loadConfigOrExit(): Config {
   try {
@@ -35,7 +36,8 @@ export async function serve(): Promise<void> {
   });
   const { SearchService } = await import('./search/service.ts');
   const search = new SearchService({ getSettings: () => store.get(), logsRoot: config.logsDir });
-  const app = await buildServer({ config, store, auth, search, logger: true });
+  const updates = new UpdateCheck({ version: config.version, enabled: () => store.get().general.update_check });
+  const app = await buildServer({ config, store, auth, search, updates, logger: true });
   // Picks up hand edits also while nobody sends requests (live mode).
   const poll = setInterval(() => store.get(), 3000);
   poll.unref();
@@ -46,6 +48,7 @@ export async function serve(): Promise<void> {
     closing = true;
     clearInterval(poll);
     auth.stop();
+    updates.stop();
     await app.close();
     await search.close();
     process.exit(0);
@@ -60,6 +63,7 @@ export async function serve(): Promise<void> {
   }
   if (!config.auth) console.warn('TAILGRAIN_AUTH=off: everybody who reaches this server can read the logs.');
   auth.start();
+  updates.start();
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await serve();

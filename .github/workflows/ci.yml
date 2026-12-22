@@ -99,4 +99,6 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           case "$TAG" in *-*) pre=--prerelease ;; *) pre= ;; esac
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" --generate-notes --verify-tag $pre
+          # The section of this version from the changelog, up to the next heading.
+          awk -v head="## ${TAG#v} " 'index($0, head) == 1 { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > notes.md
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes-file notes.md --generate-notes --verify-tag $pre

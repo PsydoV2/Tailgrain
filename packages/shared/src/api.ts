@@ -37,7 +37,10 @@ export interface SessionInfo {
   language: 'auto' | 'en' | 'de';
   /** Only filled when authenticated. */
   warnings: Warning[];
+  /** A newer release; null without one or when not authenticated. */
+  update: UpdateInfo | null;
 }
+export interface UpdateInfo { version: string; current: string; url: string }
 export type WarningCode =
   | 'AUTH_DISABLED' | 'INSECURE_HTTP' | 'UNKNOWN_PROXY' | 'DATA_NOT_PERSISTENT'
   | 'DATA_NOT_WRITABLE' | 'SETTINGS_INVALID' | 'SETTINGS_UNKNOWN_KEYS';

@@ -4,12 +4,14 @@ import type { Auth } from '../auth/auth.ts';
 import type { Config } from '../config.ts';
 import type { SearchApi } from '../contracts.ts';
 import type { SettingsStore } from '../settings/store.ts';
+import type { UpdateCheck } from '../updates.ts';
 
 export interface Deps {
   config: Config;
   store: SettingsStore;
   auth: Auth;
   search: SearchApi;
+  updates?: UpdateCheck;
 }
 
 declare module 'fastify' {

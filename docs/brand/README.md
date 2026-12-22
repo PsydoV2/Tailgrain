@@ -18,7 +18,7 @@ The name is set in Recursive, weight 800, letter spacing -0.02em: "Tailgrain", n
 
 ## Colour
 
-Logs are read for hours, often at night, and only trouble should stand out. So the interface is white or
+Logs are read for hours, often at night, and trouble should stand out most. So the interface is white or
 near-black with neutral greys, and one blue for everything that can be pressed or is chosen.
 
 | Name | Light | Dark | Role |
@@ -29,8 +29,9 @@ near-black with neutral greys, and one blue for everything that can be pressed o
 | Accent | `#1a5fd0` | `#86b4ff` | links, focus, active filters |
 | Resin | `#f0a81e` | `#f5b335` | the mark and the open entry in the core sample |
 
-Only warnings (burnt orange) and errors (red) are coloured, always together with the level as text. Info is the
-normal case and stays grey. All values live in `apps/web/src/styles/tokens.css`; components use only those variables.
+Levels are coloured chips, always with the level as text: info blue, request green, warnings burnt orange, errors
+red. Trace and debug step back without a chip, unknown levels are neutral grey. In the core sample only warnings and
+errors are coloured, so that trouble stays visible at a glance. All values live in `apps/web/src/styles/tokens.css`; components use only those variables.
 
 ## Type
 
@@ -40,9 +41,11 @@ If text is monospaced, it is data.
 
 ## Rules
 
-- **The content comes first.** Navigation sits in the sidebar, which folds away; filters are menus above the list.
+- **The content comes first.** Navigation sits in the sidebar, which folds away to icons (saved views to
+  their initials); filters are menus above the list.
 - **The core sample is the signature.** The strip beside the list shows every loaded entry as a ring at its
   place in time: gaps, bursts and errors are visible at once.
+- **Nothing is out of reach.** The list scrolls both ways in its own pane; the time column stays in view.
 - Thin lines and space separate. Shadows only on things that float.
 - Corner radius 6 px for controls, 10 px for panels. At most one primary button per view.
 - Sentence case everywhere. A button with only an icon has a tooltip and an accessible name.

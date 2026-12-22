@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { PAGE_SIZE, type Entry, type MetaResponse } from '@tailgrain/shared';
 import { api } from '../lib/api';
@@ -6,6 +6,7 @@ import { decodeQuery, encodeQuery, timeWindow, type QueryState } from '../lib/ur
 import { hashHref, navigate } from '../lib/router';
 import { useSearch } from '../lib/use-search';
 import { useLive } from '../lib/use-live';
+import { listScroller } from '../lib/scroller';
 import { formatTime } from '../lib/time';
 import { t } from '../i18n';
 import { ErrorNotice, Notice } from '../components/ui';
@@ -13,12 +14,21 @@ import { LoadingState } from '../components/LoadingState';
 import { EmptyState } from '../components/EmptyState';
 import { Select } from '../components/Select';
 import { Popover } from '../components/Popover';
-import { IconArrowLeft, IconFilter, IconRefresh, IconSearch } from '../components/icons';
+import { IconArrowLeft, IconFilter, IconRefresh, IconSearch, IconWrap } from '../components/icons';
 import { Chips, defaultPresets, FilterFields, SearchField } from './FilterBar';
 import { Core } from './Core';
 import { Results } from './Results';
 import { Detail } from './Detail';
 import { SaveDialog } from './SaveDialog';
+
+const WRAP_KEY = 'tailgrain-wrap';
+const readWrap = () => {
+  try {
+    return localStorage.getItem(WRAP_KEY) !== '0';
+  } catch {
+    return true;
+  }
+};
 
 const rowOf = (entry: Entry) => document.querySelector<HTMLElement>(`[data-ref="${CSS.escape(entry.ref)}"]`);
 
@@ -77,16 +87,15 @@ function LogsView({ raw, meta }: { raw: string; meta: MetaResponse }) {
     if (!open && selected) rowOf(selected)?.focus({ preventScroll: true });
   }, [open]);
 
-  // The toolbar wraps, so whatever sticks below it needs its real height.
-  const root = useRef<HTMLDivElement>(null);
-  const band = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const measure = () => root.current?.style.setProperty('--band', `${band.current?.offsetHeight ?? 0}px`);
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(band.current!);
-    return () => observer.disconnect();
-  }, []);
+  const [wrap, setWrap] = useState(readWrap);
+  const toggleWrap = () => {
+    try {
+      localStorage.setItem(WRAP_KEY, wrap ? '0' : '1');
+    } catch {
+      // Storage may be unavailable; the choice then lasts for this visit.
+    }
+    setWrap(!wrap);
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -103,6 +112,14 @@ function LogsView({ raw, meta }: { raw: string; meta: MetaResponse }) {
       } else if ((e.key === 'j' || e.key === 'k') && entries.length) {
         step(e.key === 'j' ? 1 : -1);
       } else if (e.key === 'Enter' && el === document.body && selected) setOpen(true);
+      else if (el === document.body && !e.shiftKey) {
+        // The list scrolls in its own pane, which gets these keys only while it has the focus.
+        const pane = listScroller();
+        const to = { PageDown: pane.scrollTop + pane.clientHeight * 0.9, PageUp: pane.scrollTop - pane.clientHeight * 0.9, Home: 0, End: pane.scrollHeight }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        pane.scrollTo({ top: to });
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -121,8 +138,8 @@ function LogsView({ raw, meta }: { raw: string; meta: MetaResponse }) {
   const result = search.result;
 
   return (
-    <div ref={root} className={`logs ${open && selected ? 'has-detail' : ''} ${related ? 'is-related' : ''}`}>
-      <div className="band" ref={band}>
+    <div className={`logs ${open && selected ? 'has-detail' : ''} ${related ? 'is-related' : ''}`}>
+      <div className="band">
         {related ? (
           <div className="band-row is-wrapping">
             <button type="button" className="icon-btn" aria-label={t('common.back')} title={t('common.back')} onClick={() => history.back()}><IconArrowLeft /></button>
@@ -151,55 +168,60 @@ function LogsView({ raw, meta }: { raw: string; meta: MetaResponse }) {
         )}
       </div>
       <Core entries={entries} selected={selected} zone={meta.timezone} />
-      <div className="logs-main">
-        {!related && <Chips query={query} meta={meta} onChange={change} />}
+      <div className="logs-main" onScroll={(e) => e.currentTarget.toggleAttribute('data-shifted', e.currentTarget.scrollLeft > 0)}>
+        <div className="logs-body">
+          {!related && <Chips query={query} meta={meta} onChange={change} />}
 
-        <div className="status" aria-live="polite">
-          {search.loading ? (
-            <>
-              <span>{search.progress
-                ? t('results.progress', { files: search.progress.files, total: search.progress.filesTotal, matches: search.progress.matches })
-                : t('common.loading')}</span>
-              {search.progress && <progress max={search.progress.filesTotal || 1} value={search.progress.files} />}
-              <button type="button" className="btn btn-small" onClick={search.cancel}>{t('common.cancel')}</button>
-            </>
-          ) : <span>{t('results.count', { count: entries.length })}</span>}
-          {search.cancelled && <span>{t('results.cancelled')}</span>}
-          {live.skipped > 0 && <span>{t('live.skipped', { count: live.skipped })}</span>}
-          {live.reconnecting && <span>{t('live.reconnecting')}</span>}
+          <div className="status" aria-live="polite">
+            {search.loading ? (
+              <>
+                <span>{search.progress
+                  ? t('results.progress', { files: search.progress.files, total: search.progress.filesTotal, matches: search.progress.matches })
+                  : t('common.loading')}</span>
+                {search.progress && <progress max={search.progress.filesTotal || 1} value={search.progress.files} />}
+                <button type="button" className="btn btn-small" onClick={search.cancel}>{t('common.cancel')}</button>
+              </>
+            ) : <span>{t('results.count', { count: entries.length })}</span>}
+            {search.cancelled && <span>{t('results.cancelled')}</span>}
+            {live.skipped > 0 && <span>{t('live.skipped', { count: live.skipped })}</span>}
+            {live.reconnecting && <span>{t('live.reconnecting')}</span>}
+            {entries.length > 0 && (
+              <button type="button" className="btn btn-small wrap-toggle" aria-pressed={wrap} onClick={toggleWrap}><IconWrap /> {t('results.wrap')}</button>
+            )}
+          </div>
+          {search.loading && !entries.length && <div className="skeleton" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i key={i} />)}</div>}
+          {live.pending > 0 && (
+            <button type="button" className="btn btn-primary pending" onClick={() => { live.flush(); listScroller().scrollTo({ top: 0 }); }}>
+              {t('live.pending', { count: live.pending })}
+            </button>
+          )}
+          {live.error && <ErrorNotice error={live.error} />}
+          {search.error && <ErrorNotice error={search.error} onRetry={search.reload} />}
+          {result?.archivesAvailable && !query.archives && (
+            <Notice><span>{t('results.archives')}</span><button type="button" className="btn" onClick={() => change({ ...query, archives: true })}>{t('results.includeArchives')}</button></Notice>
+          )}
+          {result && result.problems.length > 0 && (
+            <Notice tone="warning"><span>{t('results.problems', { count: result.problems.length })}</span><a href={hashHref('/sources')}>{t('results.showSources')}</a></Notice>
+          )}
+
+          {entries.length > 0 && (
+            <Results entries={entries} zone={meta.timezone} columns={query.columns} terms={terms} caseSensitive={caseSensitive} wrap={wrap}
+              selected={selected?.ref ?? null} onOpen={openEntry} />
+          )}
+          {!search.loading && !search.error && result && !entries.length && !result.cursor && (
+            <EmptyState icon={IconSearch} message={t('results.empty')}>
+              {!related && query.range !== '' && <button type="button" className="btn" onClick={() => change({ ...query, range: '', from: null, to: null })}>{t('results.searchAll')}</button>}
+            </EmptyState>
+          )}
+          {result?.timedOut && !search.loading && (
+            <Notice tone="warning">
+              <span>{result.completeUntil === null ? t('results.timeoutUnknown') : t('results.timeout', { time: formatTime(result.completeUntil, meta.timezone) })}</span>
+            </Notice>
+          )}
+          {result?.cursor && !search.loading && (
+            <button type="button" className="btn load-more" onClick={search.more}>{t(result.timedOut ? 'results.continue' : 'results.more')}</button>
+          )}
         </div>
-        {search.loading && !entries.length && <div className="skeleton" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i key={i} />)}</div>}
-        {live.pending > 0 && (
-          <button type="button" className="btn btn-primary pending" onClick={() => { live.flush(); window.scrollTo({ top: 0 }); }}>
-            {t('live.pending', { count: live.pending })}
-          </button>
-        )}
-        {live.error && <ErrorNotice error={live.error} />}
-        {search.error && <ErrorNotice error={search.error} onRetry={search.reload} />}
-        {result?.archivesAvailable && !query.archives && (
-          <Notice><span>{t('results.archives')}</span><button type="button" className="btn" onClick={() => change({ ...query, archives: true })}>{t('results.includeArchives')}</button></Notice>
-        )}
-        {result && result.problems.length > 0 && (
-          <Notice tone="warning"><span>{t('results.problems', { count: result.problems.length })}</span><a href={hashHref('/sources')}>{t('results.showSources')}</a></Notice>
-        )}
-
-        {entries.length > 0 && (
-          <Results entries={entries} zone={meta.timezone} columns={query.columns} terms={terms} caseSensitive={caseSensitive}
-            selected={selected?.ref ?? null} onOpen={openEntry} />
-        )}
-        {!search.loading && !search.error && result && !entries.length && !result.cursor && (
-          <EmptyState icon={IconSearch} message={t('results.empty')}>
-            {!related && query.range !== '' && <button type="button" className="btn" onClick={() => change({ ...query, range: '', from: null, to: null })}>{t('results.searchAll')}</button>}
-          </EmptyState>
-        )}
-        {result?.timedOut && !search.loading && (
-          <Notice tone="warning">
-            <span>{result.completeUntil === null ? t('results.timeoutUnknown') : t('results.timeout', { time: formatTime(result.completeUntil, meta.timezone) })}</span>
-          </Notice>
-        )}
-        {result?.cursor && !search.loading && (
-          <button type="button" className="btn load-more" onClick={search.more}>{t(result.timedOut ? 'results.continue' : 'results.more')}</button>
-        )}
       </div>
 
       {open && selected && (

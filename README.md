@@ -9,7 +9,8 @@ A lightweight, self-hosted log viewer. Mount a folder, start one container, sear
 - **Search** by text, regex, level, time and fields (`status>=500`, `user.id=42`), across all files.
 - **Follow a request** across files and services through its ID, or watch new lines live.
 - **Your own formats and folder structures** by clicking and marking, without writing a regex.
-- **One container, no database, no index, no telemetry**, no outgoing connections. Logs are mounted read-only.
+- **One container, no database, no index, no telemetry**. Logs are mounted read-only. The only outgoing connection asks
+  GitHub once a day for a new release; switch it off under Settings → General or with `TAILGRAIN_UPDATE_CHECK=off`.
 
 ## Quick start
 
@@ -18,7 +19,7 @@ docker run -d --name tailgrain \
   -p 127.0.0.1:8080:8080 \
   -v /var/log:/logs:ro \
   -v tailgrain-data:/data \
-  ghcr.io/psydov2/tailgrain:0.1
+  ghcr.io/psydov2/tailgrain:0.2
 
 docker logs tailgrain   # shows the setup code
 ```
@@ -32,6 +33,9 @@ names the files and the group; add it with `--group-add <gid>`, or as `LOG_GROUP
 
 Take [`compose.yaml`](compose.yaml), and [`.env.example`](.env.example) as `.env` if you need other
 values than the defaults. Further folders are one more line each below `volumes`.
+
+Tailgrain tells you when a new release is out. To update, set the new version in `compose.yaml` (or `IMAGE_TAG` in
+`.env`), then run `docker compose pull && docker compose up -d`. Settings stay in the volume.
 
 To reach Tailgrain from outside, put it behind HTTPS: [reverse proxy guide](docs/reverse-proxy.md).
 

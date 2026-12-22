@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CustomFormat, Source } from '@tailgrain/shared';
-import { buildRegex, isGroupName, type Mark } from '../../lib/format-builder';
+import { buildRegex, isGroupName, segments, trimRange, type Mark, type Range } from '../../lib/format-builder';
 import { t } from '../../i18n';
 import { Check, CsvInput, Field } from '../../components/ui';
 import { Select } from '../../components/Select';
@@ -100,36 +100,62 @@ function Marker({ source, onRegex }: { source: Source | undefined; onRegex: (reg
   const [sample, setSample] = useState('');
   const [marks, setMarks] = useState<Mark[]>([]);
   const [own, setOwn] = useState('');
-  const input = useRef<HTMLInputElement>(null);
+  // Kept here, because the browser drops the highlight once another field has the focus.
+  const [selection, setSelection] = useState<Range | null>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
+
+  // React's onSelect misses selections made with touch handles.
+  useEffect(() => {
+    const onChange = () => {
+      const el = input.current;
+      if (el && document.activeElement === el) setSelection(trimRange(el.value, { start: el.selectionStart, end: el.selectionEnd }));
+    };
+    document.addEventListener('selectionchange', onChange);
+    return () => document.removeEventListener('selectionchange', onChange);
+  }, []);
 
   const load = (line: string) => {
     setSample(line);
     setMarks([]);
+    setSelection(null);
   };
   const apply = (next: Mark[]) => {
     setMarks(next);
     onRegex(next.length ? buildRegex(sample, next) : ANY_LINE);
   };
   const assign = (name: string) => {
-    const el = input.current;
-    if (!el || !isGroupName(name)) return;
-    const start = el.selectionStart ?? 0;
-    const end = el.selectionEnd ?? 0;
-    if (end <= start) return;
+    if (!selection || !isGroupName(name)) return;
+    const { start, end } = selection;
+    setSelection(null);
     apply([...marks.filter((m) => m.name !== name && (m.end <= start || m.start >= end)), { start, end, name }]);
+  };
+
+  const assignOwn = () => {
+    if (!selection || !isGroupName(own)) return;
+    assign(own);
+    setOwn('');
   };
 
   return (
     <div className="stack">
       <Samples source={source ?? newSource('sample', '/logs')} onPick={load} />
       <Field label={t('fmt.sample')} help={t('fmt.sampleHelp')}>
-        {(id) => <input id={id} ref={input} type="text" className="mono" value={sample} onChange={(e) => load(e.target.value)} />}
+        {(id) => (
+          <div className="sample-line">
+            <div className="mono" aria-hidden="true">
+              {segments(sample, marks, selection).map((s, i) => <span key={i} className={`${s.mark ? 'is-marked' : ''} ${s.selected ? 'is-picked' : ''}`}>{s.text}</span>)}{'\u200b'}
+            </div>
+            <textarea id={id} ref={input} rows={1} className="mono" spellCheck={false} value={sample}
+              onChange={(e) => load(e.target.value.replace(/[\r\n]+/g, ''))} onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()} />
+          </div>
+        )}
       </Field>
       <div className="filters-row">
         <span>{t('fmt.assign')}</span>
-        {['time', 'level', 'message', 'id'].map((n) => <button key={n} type="button" className="btn btn-small" onClick={() => assign(n)}>{n}</button>)}
-        <input type="text" className="narrow" aria-label={t('fmt.own')} placeholder={t('fmt.own')} value={own} onChange={(e) => setOwn(e.target.value)} />
-        <button type="button" className="btn btn-small" disabled={!isGroupName(own)} onClick={() => assign(own)}>{t('fmt.assignOwn')}</button>
+        {['time', 'level', 'message', 'id'].map((n) => <button key={n} type="button" className="btn btn-small" disabled={!selection} onClick={() => assign(n)}>{n}</button>)}
+        <input type="text" className="narrow" aria-label={t('fmt.own')} placeholder={t('fmt.own')} value={own} onChange={(e) => setOwn(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && assignOwn()} />
+        <button type="button" className="btn btn-small" disabled={!selection || !isGroupName(own)} onClick={assignOwn}>{t('fmt.assignOwn')}</button>
       </div>
       <ul className="chips">
         {marks.map((m) => (

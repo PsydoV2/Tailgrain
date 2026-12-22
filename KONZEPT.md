@@ -112,8 +112,7 @@ Suchbegriffe und eigene Formate:
 | UI-Bausteine: `Modal`, `Popup`, `Select`, `SearchField`, `FilterChip`, `EmptyState`, `LoadingState`, Theme | nur das Verhalten, Aussehen siehe Abschnitt 8.1                                                              |
 | `Dockerfile` und Workflow für GHCR                                                                         | ohne Scanner, `git` und zweiten Dienst                                           |
 
-Nicht übernommen werden SQLite/Drizzle, Rollen, Job-Queue, Benachrichtigungen und die
-Update-Anzeige, weil Tailgrain keine ausgehenden Verbindungen aufbaut.
+Nicht übernommen werden SQLite/Drizzle, Rollen, Job-Queue und Benachrichtigungen.
 
 ### 3.4 Zielwerte
 
@@ -252,7 +251,7 @@ möglich oder unsicher wäre. Neue Funktionen brauchen immer zuerst einen Platz 
   „Datum“ oder „Level“. Das Muster entsteht automatisch.
 - **Formate:** die drei Stufen aus Abschnitt 5.4
 - **Presets, Ansichten, Verknüpfungsfelder:** aus der aktuellen Suche heraus speichern
-- **Allgemein:** Sprache, Zeitzone, öffentliche Adresse, Passwort ändern
+- **Allgemein:** Sprache, Zeitzone, öffentliche Adresse, Hinweis auf neue Versionen, Passwort ändern
 - **Reverse Proxy:** Erkennt Tailgrain einen unbekannten Proxy, zeigt es dessen Adresse und
   bietet nach Erklärung „Diesem Proxy vertrauen“ an
 - **Erweitert:** Grenzwerte, standardmäßig eingeklappt
@@ -532,7 +531,9 @@ deshalb auch ohne Fachwissen sicher sein.
   prüfen und alles außerhalb der Quelle ablehnen, damit Symlinks nicht herausführen. Übersprungene Symlinks stehen in der Diagnose.
 - Regex nur in Workern ausführen (Abschnitt 3.2), Eingabelängen begrenzen
 - Keine Shell-Aufrufe; Suchbegriffe und Log-Inhalte nicht selbst protokollieren
-- Kein Docker-Socket nötig, keine ausgehenden Verbindungen
+- Kein Docker-Socket nötig. Einzige ausgehende Verbindung ist die Update-Prüfung: einmal am Tag fragt der Server
+  bei GitHub nach dem neuesten Release, ohne Daten zu senden. Abschaltbar in der Oberfläche oder mit
+  `TAILGRAIN_UPDATE_CHECK=off`
 
 ## 11. Deployment
 

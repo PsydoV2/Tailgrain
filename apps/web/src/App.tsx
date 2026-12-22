@@ -11,6 +11,7 @@ import { Login, Setup } from './views/Auth';
 import { Logs } from './views/Logs';
 import { Brand, Sidebar } from './views/Sidebar';
 import { Sources } from './views/Sources';
+import { UpdateNotice } from './views/UpdateNotice';
 import { SettingsPage } from './views/settings/SettingsPage';
 
 const COLLAPSED_KEY = 'tailgrain-sidebar-collapsed';
@@ -69,12 +70,13 @@ export function App() {
     <div className={`app ${collapsed ? 'is-collapsed' : ''} ${menu ? 'nav-open' : ''}`} key={language}>
       <Sidebar section={section} query={route.query} canLogout={!data.authDisabled} onToggle={toggle} />
       <div className="side-backdrop" onClick={() => setMenu(false)} />
-      <div className="main">
+      <div className={`main ${section === 'logs' ? 'is-fixed' : ''}`}>
         <header className="mobile-bar">
           <button type="button" className="icon-btn" aria-label={t('nav.menu')} aria-expanded={menu} aria-controls="sidebar" onClick={() => setMenu(true)}><IconMenu /></button>
           <Brand />
         </header>
         <Warnings warnings={data.warnings} />
+        {section === 'logs' && data.update && <UpdateNotice update={data.update} />}
         <main>
           {section === 'logs' && <Logs query={route.path[0] === 'logs' ? route.query : ''} />}
           {section === 'sources' && <Sources />}

@@ -11,7 +11,8 @@ Only the latest release receives fixes.
 - Log folders are mounted read-only; nothing outside `/logs` can be read, including through symlinks.
 - Everything except setup, login and `/healthz` needs a session. A one-time code in the container log protects the setup.
 - Log content is treated as untrusted and only ever rendered as text, backed by a strict Content Security Policy.
-- No outgoing connections, no telemetry, no Docker socket.
+- No telemetry, no Docker socket. The only outgoing connection asks the GitHub API once a day for the latest release.
+  It sends nothing about you or your logs; `TAILGRAIN_UPDATE_CHECK=off` or Settings → General switches it off.
 
 ## What you should do
 

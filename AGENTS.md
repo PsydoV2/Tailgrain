@@ -8,7 +8,7 @@
 - Workers: `new Worker(new URL(import.meta.url.endsWith('.ts') ? './x.ts' : './x.js', import.meta.url))`.
 - The main thread never runs user regexes and never reads large files.
 - Offsets are always bytes of the decompressed file.
-- No shell calls, no outgoing connections, no `dangerouslySetInnerHTML`. Never log search terms or log content.
+- No shell calls, no outgoing connections except the update check (`apps/api/src/updates.ts`), no `dangerouslySetInnerHTML`. Never log search terms or log content.
 - Code, comments and docs in English. UI texts in language files (en, de). Comments only for the why.
 - Tests: Vitest, `*.test.ts` next to the code, synthetic data only. Tests must pass on Windows and Linux.
 - Done means `pnpm typecheck`, `pnpm test`, `pnpm lint` and `pnpm build` are green.

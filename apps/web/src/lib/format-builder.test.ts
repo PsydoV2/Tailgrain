@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildRegex, type Mark } from './format-builder';
+import { buildRegex, segments, trimRange, type Mark } from './format-builder';
 
 function mark(sample: string, values: Record<string, string>): Mark[] {
   let from = 0;
@@ -46,5 +46,21 @@ describe('format builder', () => {
     const start = Date.now();
     regex.test(`[${'1 '.repeat(20_000)}`);
     expect(Date.now() - start).toBeLessThan(2000);
+  });
+});
+
+describe('marking', () => {
+  it('drops spaces around a selection', () => {
+    expect(trimRange('a INFO b', { start: 1, end: 7 })).toEqual({ start: 2, end: 6 });
+    expect(trimRange('a   b', { start: 1, end: 4 })).toBeNull();
+  });
+  it('cuts the sample at marks and selection', () => {
+    expect(segments('10:00 INFO text', [{ name: 'time', start: 0, end: 5 }], { start: 3, end: 10 })).toEqual([
+      { text: '10:', mark: 'time', selected: false },
+      { text: '00', mark: 'time', selected: true },
+      { text: ' INFO', mark: null, selected: true },
+      { text: ' text', mark: null, selected: false },
+    ]);
+    expect(segments('', [], null)).toEqual([]);
   });
 });

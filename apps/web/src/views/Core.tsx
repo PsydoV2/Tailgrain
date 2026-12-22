@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { Entry } from '@tailgrain/shared';
 import { ringPosition } from '../lib/rings';
+import { listView } from '../lib/scroller';
 import { formatTime } from '../lib/time';
 
 /** Core sample of the loaded entries: every entry is a ring at its place in
@@ -16,9 +17,7 @@ export function Core({ entries, selected, zone }: { entries: Entry[]; selected: 
 
     /** Entry under a viewport height, looking into the message column. */
     const entryAt = (y: number) => {
-      const box = document.querySelector('.results')?.getBoundingClientRect();
-      if (!box) return undefined;
-      const row = document.elementFromPoint(box.left + 24, y)?.closest<HTMLElement>('[data-ref]');
+      const row = document.elementFromPoint(listView().left + 24, y)?.closest('.results li')?.querySelector<HTMLElement>('[data-ref]');
       return entries.find((e) => e.ref === row?.dataset.ref);
     };
 
@@ -33,9 +32,10 @@ export function Core({ entries, selected, zone }: { entries: Entry[]; selected: 
       const color = (name: string) => style.getPropertyValue(name).trim();
       const at = ringPosition(entries, height, 10);
 
-      const box = canvas.getBoundingClientRect();
-      const top = entryAt(Math.max(box.top, 0) + 40);
-      const bottom = entryAt(Math.min(box.bottom, window.innerHeight) - 8) ?? entries.at(-1);
+      const view = listView();
+      // Above the first row are the status and notices, below the last one the button for more.
+      const top = entryAt(view.top + 40) ?? entries[0];
+      const bottom = entryAt(view.bottom - 8) ?? entries.at(-1);
       if (top && bottom) {
         const a = at(top);
         ctx.fillStyle = color('--core-window');
@@ -87,7 +87,7 @@ export function Core({ entries, selected, zone }: { entries: Entry[]; selected: 
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     const dark = matchMedia('(prefers-color-scheme: dark)');
     dark.addEventListener('change', schedule);
-    window.addEventListener('scroll', schedule, { passive: true });
+    document.addEventListener('scroll', schedule, { capture: true, passive: true });
     canvas.addEventListener('mousemove', onMove);
     canvas.addEventListener('click', onClick);
     return () => {
@@ -95,7 +95,7 @@ export function Core({ entries, selected, zone }: { entries: Entry[]; selected: 
       resize.disconnect();
       theme.disconnect();
       dark.removeEventListener('change', schedule);
-      window.removeEventListener('scroll', schedule);
+      document.removeEventListener('scroll', schedule, { capture: true });
       canvas.removeEventListener('mousemove', onMove);
       canvas.removeEventListener('click', onClick);
     };

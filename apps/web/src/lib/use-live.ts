@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Entry, LiveEvents, LiveResponse } from '@tailgrain/shared';
 import { api, apiUrl } from './api';
+import { listScroller } from './scroller';
 
 export const LIVE_CAP = 5000;
 
@@ -67,16 +68,17 @@ export function useLive(filter: string | null) {
     };
     void connect();
     const onScroll = () => {
-      scrolled.current = window.scrollY > 80;
+      scrolled.current = listScroller().scrollTop > 80;
       if (!scrolled.current) flush();
     };
     onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
+    // Scroll events do not bubble; capturing sees the list pane as well as the page.
+    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
     return () => {
       stopped = true;
       source?.close();
       window.clearTimeout(timer);
-      window.removeEventListener('scroll', onScroll);
+      document.removeEventListener('scroll', onScroll, { capture: true });
     };
   }, [filter]);
 
