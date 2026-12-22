@@ -3,6 +3,7 @@ import { t } from '../i18n';
 import { copyText } from '../lib/clipboard';
 import { errorText } from '../lib/error-text';
 import { IconCopy, IconCheck } from './icons';
+import { Popover } from './Popover';
 
 export function Field({ label, help, children }: { label: string; help?: ReactNode; children: (id: string) => ReactNode }) {
   const id = useId();
@@ -96,20 +97,23 @@ export function CsvInput({ id, value, onChange, keepEmpty }: { id?: string; valu
   return <input id={id} type="text" value={text} onChange={(e) => { setText(e.target.value); onChange(parse(e.target.value)); }} />;
 }
 
-/** Disclosure with checkboxes; stays open so that several can be ticked. */
-export function MultiSelect({ label, options, selected, onChange, defaultOpen = false }: { label: string; options: string[]; selected: string[]; onChange: (v: string[]) => void; defaultOpen?: boolean }) {
+/** Popover with checkboxes; stays open so that several can be ticked. */
+export function MultiSelect({ label, options, selected, onChange, render }: { label: string; options: string[]; selected: string[]; onChange: (v: string[]) => void; render?: (option: string) => ReactNode }) {
+  const [search, setSearch] = useState('');
   const all = [...new Set([...options, ...selected])];
-  const [open, setOpen] = useState(defaultOpen || selected.length > 0);
+  const shown = all.filter((o) => o.toLowerCase().includes(search.toLowerCase()));
   return (
-    <details className="multi" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary>{label}{selected.length > 0 && <span className="count">{selected.length}</span>}</summary>
-      <div className="multi-panel">
-        {all.length === 0 && <span className="subtle">{t('common.none')}</span>}
-        {all.map((o) => (
-          <Check key={o} label={o} checked={selected.includes(o)}
-            onChange={(on) => onChange(on ? [...selected, o] : selected.filter((x) => x !== o))} />
-        ))}
-      </div>
-    </details>
+    <Popover label={label} count={selected.length}>
+      {() => (
+        <>
+          {all.length > 8 && <input type="text" aria-label={t('common.filterList')} placeholder={t('common.filterList')} value={search} onChange={(e) => setSearch(e.target.value)} />}
+          {shown.length === 0 && <span className="subtle">{t('common.none')}</span>}
+          {shown.map((o) => (
+            <Check key={o} label={render ? render(o) : o} checked={selected.includes(o)}
+              onChange={(on) => onChange(on ? [...selected, o] : selected.filter((x) => x !== o))} />
+          ))}
+        </>
+      )}
+    </Popover>
   );
 }

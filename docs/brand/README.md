@@ -18,32 +18,32 @@ The name is set in Recursive, weight 800, letter spacing -0.02em: "Tailgrain", n
 
 ## Colour
 
-Logs are read for hours, often at night, and only trouble should stand out. So the interface is a quiet
-blue grey, and amber is the single brand colour: resin, and the glow of an amber terminal.
+Logs are read for hours, often at night, and only trouble should stand out. So the interface is white or
+near-black with neutral greys, and one blue for everything that can be pressed or is chosen.
 
 | Name | Light | Dark | Role |
 | --- | --- | --- | --- |
-| Ink | `#1f2836` | `#1f2836` | header band, sign-in, save bar; the brand in both themes |
-| Resin | `#f5b335` | `#f5b335` | the one main action, the open entry; always with dark text |
-| Mist (ground) | `#ebedf0` | `#12161d` | page |
-| Sheet | `#fbfbfc` | `#191f28` | log list, inputs |
-| Steel (accent) | `#2b5589` | `#8fbcf0` | links, focus, selection |
+| Sheet | `#ffffff` | `#1c1e23` | content, inputs, floating panels |
+| Ground | `#f7f8f9` | `#16181c` | sidebar, sign-in, code, table heads |
+| Primary | `#1a5fd0` | `#2f6fe4` | main action, always with white text |
+| Accent | `#1a5fd0` | `#86b4ff` | links, focus, active filters |
+| Resin | `#f0a81e` | `#f5b335` | the mark and the open entry in the core sample |
 
 Only warnings (burnt orange) and errors (red) are coloured, always together with the level as text. Info is the
 normal case and stays grey. All values live in `apps/web/src/styles/tokens.css`; components use only those variables.
 
 ## Type
 
-One family, [Recursive](https://www.recursive.design) (OFL, self-hosted), in two voices: proportional
-(`MONO` 0) for the interface, monospaced (`MONO` 1) for everything that comes from a log, a path or a pattern.
+The interface uses the system font. Everything that comes from a log, a path or a pattern is set in
+[Recursive](https://www.recursive.design) (OFL, self-hosted) with `MONO` 1, and so is the name with `MONO` 0.
 If text is monospaced, it is data.
 
 ## Rules
 
+- **The content comes first.** Navigation sits in the sidebar, which folds away; filters are menus above the list.
 - **The core sample is the signature.** The strip beside the list shows every loaded entry as a ring at its
-  place in time: gaps, bursts and errors are visible at once. Nothing else competes with it.
-- Separate with surface and space, not with boxes. Lines only between rows of data. No cards, and shadows only on
-  things that float.
-- Corner radius 4 px. Buttons are filled; there is one resin button per view.
-- Sentence case everywhere, no icons without a label except in the header.
-- Motion only answers an action, at most 160 ms.
+  place in time: gaps, bursts and errors are visible at once.
+- Thin lines and space separate. Shadows only on things that float.
+- Corner radius 6 px for controls, 10 px for panels. At most one primary button per view.
+- Sentence case everywhere. A button with only an icon has a tooltip and an accessible name.
+- Motion only answers an action, at most 160 ms; loading and live are the exceptions.

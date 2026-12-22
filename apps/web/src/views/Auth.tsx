@@ -24,7 +24,7 @@ function Card({ title, children, wide }: { title: string; children: ReactNode; w
   return (
     <main className="center entrance">
       <div className={`auth ${wide ? 'auth-wide' : ''}`}>
-        <div className="brand brand-large"><img src="./logo.svg" alt="" width="40" height="40" /><span>Tailgrain</span></div>
+        <div className="brand brand-large"><img src="./favicon.svg" alt="" width="34" height="34" /><span>Tailgrain</span></div>
         <h1>{title}</h1>
         {children}
       </div>

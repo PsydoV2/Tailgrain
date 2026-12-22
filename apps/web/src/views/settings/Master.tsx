@@ -2,6 +2,7 @@
 import { useState, type ReactNode } from 'react';
 import { t } from '../../i18n';
 import { Notice } from '../../components/ui';
+import { IconPlus } from '../../components/icons';
 import { freeName, lockOf, removeAt, replaceAt } from './common';
 
 export function Master<T extends { name: string }>({ items, onChange, create, addLabel, emptyText, initial, locked, path, children }: {
@@ -23,11 +24,11 @@ export function Master<T extends { name: string }>({ items, onChange, create, ad
   return (
     <fieldset className="stack plain" disabled={!!lock}>
       {lock && <Notice>{t('set.locked', { variable: lock })}</Notice>}
-      <div className="filters-row">
+      <div className="item-tabs">
         {items.map((x, i) => (
           <button key={i} type="button" className={`btn ${i === at ? 'btn-accent' : ''}`} aria-pressed={i === at} onClick={() => setIndex(i)}>{x.name || '…'}</button>
         ))}
-        <button type="button" className="btn" onClick={() => { onChange([...items, create(freeName(items, 'new'))]); setIndex(items.length); }}>+ {addLabel}</button>
+        <button type="button" className="btn" onClick={() => { onChange([...items, create(freeName(items, 'new'))]); setIndex(items.length); }}><IconPlus /> {addLabel}</button>
       </div>
       {!item && emptyText && <p className="muted">{emptyText}</p>}
       {item && (

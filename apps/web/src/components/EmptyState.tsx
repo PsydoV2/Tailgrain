@@ -5,14 +5,17 @@
 // color is reserved for the dashboard's urgency signal (8.1), not repeated
 // on every empty tab.
 
-import type { ComponentType, SVGProps } from 'react';
+import type { ComponentType, ReactNode, SVGProps } from 'react';
 
 export function EmptyState({
   icon: Icon,
   message,
+  children,
 }: {
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   message: string;
+  /** Optional way out, usually a button. */
+  children?: ReactNode;
 }) {
   return (
     <div className="tab-empty-state">
@@ -20,6 +23,7 @@ export function EmptyState({
         <Icon />
       </span>
       <p className="tab-empty-state-text muted">{message}</p>
+      {children}
     </div>
   );
 }

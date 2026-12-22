@@ -1,26 +1,41 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { SessionInfo, Warning } from '@tailgrain/shared';
 import { api, UNAUTHORIZED } from './lib/api';
-import { hashHref, navigate, useRoute } from './lib/router';
-import { useTheme, type Theme } from './lib/theme';
+import { hashHref, useRoute } from './lib/router';
 import { setLanguage, t } from './i18n';
 import { LoadingState } from './components/LoadingState';
 import { ErrorNotice } from './components/ui';
-import { IconAlertTriangle, IconLogOut, IconMonitor, IconMoon, IconSun } from './components/icons';
+import { IconAlertTriangle, IconMenu } from './components/icons';
 import { Login, Setup } from './views/Auth';
 import { Logs } from './views/Logs';
+import { Brand, Sidebar } from './views/Sidebar';
 import { Sources } from './views/Sources';
 import { SettingsPage } from './views/settings/SettingsPage';
 
-const NEXT_THEME: Record<Theme, Theme> = { system: 'light', light: 'dark', dark: 'system' };
-const THEME_ICON = { system: IconMonitor, light: IconSun, dark: IconMoon };
+const COLLAPSED_KEY = 'tailgrain-sidebar-collapsed';
+const readCollapsed = () => {
+  try {
+    return localStorage.getItem(COLLAPSED_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
 
 export function App() {
   const client = useQueryClient();
   const session = useQuery({ queryKey: ['session'], queryFn: () => api<SessionInfo>('/api/session') });
   const route = useRoute();
-  const [theme, setTheme] = useTheme();
+  const [collapsed, setCollapsed] = useState(readCollapsed);
+  const [menu, setMenu] = useState(false);
+  const place = `${route.path.join('/')}?${route.query}`;
+  useEffect(() => setMenu(false), [place]);
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenu(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menu]);
 
   useEffect(() => {
     const onUnauthorized = () => void client.resetQueries({ queryKey: ['session'] });
@@ -42,33 +57,30 @@ export function App() {
   if (!data.authenticated && !data.authDisabled) return <Login key={language} />;
 
   const section = route.path[0] === 'sources' || route.path[0] === 'settings' ? route.path[0] : 'logs';
-  const ThemeIcon = THEME_ICON[theme];
-  const themeLabel = t('nav.theme', { theme: t(`theme.${theme}`) });
+  const toggle = () => {
+    try {
+      localStorage.setItem(COLLAPSED_KEY, collapsed ? '0' : '1');
+    } catch {
+      // Storage may be unavailable; the choice then lasts for this visit.
+    }
+    setCollapsed(!collapsed);
+  };
   return (
-    <div className="app" key={language}>
-      <Warnings warnings={data.warnings} />
-      <header className="topbar">
-        <a className="brand" href={hashHref('/logs')}><img src="./logo.svg" alt="" width="26" height="26" /><span>Tailgrain</span></a>
-        <nav aria-label={t('nav.main')}>
-          {(['logs', 'sources', 'settings'] as const).map((s) => (
-            <a key={s} href={hashHref(`/${s}`)} aria-current={section === s ? 'page' : undefined}>{t(`nav.${s}`)}</a>
-          ))}
-        </nav>
-        <button type="button" className="icon-btn" onClick={() => setTheme(NEXT_THEME[theme])} aria-label={themeLabel} title={themeLabel}>
-          <ThemeIcon />
-        </button>
-        {!data.authDisabled && (
-          <button type="button" className="icon-btn" aria-label={t('nav.logout')} title={t('nav.logout')}
-            onClick={() => void api('/api/logout', {}).then(() => { navigate('/logs'); return client.resetQueries(); })}>
-            <IconLogOut />
-          </button>
-        )}
-      </header>
-      <main>
-        {section === 'logs' && <Logs query={route.path[0] === 'logs' ? route.query : ''} />}
-        {section === 'sources' && <Sources />}
-        {section === 'settings' && <SettingsPage tab={route.path[1]} query={route.query} />}
-      </main>
+    <div className={`app ${collapsed ? 'is-collapsed' : ''} ${menu ? 'nav-open' : ''}`} key={language}>
+      <Sidebar section={section} query={route.query} canLogout={!data.authDisabled} onToggle={toggle} />
+      <div className="side-backdrop" onClick={() => setMenu(false)} />
+      <div className="main">
+        <header className="mobile-bar">
+          <button type="button" className="icon-btn" aria-label={t('nav.menu')} aria-expanded={menu} aria-controls="sidebar" onClick={() => setMenu(true)}><IconMenu /></button>
+          <Brand />
+        </header>
+        <Warnings warnings={data.warnings} />
+        <main>
+          {section === 'logs' && <Logs query={route.path[0] === 'logs' ? route.query : ''} />}
+          {section === 'sources' && <Sources />}
+          {section === 'settings' && <SettingsPage tab={route.path[1]} query={route.query} />}
+        </main>
+      </div>
     </div>
   );
 }

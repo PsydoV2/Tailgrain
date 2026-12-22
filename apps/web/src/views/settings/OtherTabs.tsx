@@ -139,9 +139,9 @@ export function GeneralTab({ draft, change, locked, query }: TabProps) {
 export function AdvancedTab({ draft, change, locked }: TabProps) {
   const keys = Object.keys(draft.limits) as (keyof Limits)[];
   return (
-    <details>
-      <summary>{t('lim.title')}</summary>
-      <div className="stack">
+    <div className="stack">
+      <h2>{t('lim.title')}</h2>
+      <div className="grid">
         {keys.map((key) => {
           const lock = lockOf(locked, `limits.${key}`);
           const text = key === 'search_timeout';
@@ -153,7 +153,7 @@ export function AdvancedTab({ draft, change, locked }: TabProps) {
           );
         })}
       </div>
-    </details>
+    </div>
   );
 }
 

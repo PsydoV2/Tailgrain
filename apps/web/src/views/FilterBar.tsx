@@ -4,10 +4,11 @@ import { emptyQuery, type QueryState } from '../lib/url-state';
 import { formatFieldFilter, parseFieldFilter } from '../lib/field-filter';
 import { formatTime, fromLocalInput, toLocalInput } from '../lib/time';
 import { t, type Key } from '../i18n';
-import { Check, CommitInput, MultiSelect } from '../components/ui';
-import { FilterChip } from '../components/FilterChip';
+import { CommitInput, Field, MultiSelect } from '../components/ui';
+import { Popover } from '../components/Popover';
 import { Select } from '../components/Select';
-import { IconX } from '../components/icons';
+import { IconSearch, IconX } from '../components/icons';
+import { levelClass } from './Results';
 
 const RANGES = ['15m', '1h', '24h', '7d', 'all', 'custom'];
 
@@ -15,21 +16,23 @@ export const defaultPresets = (meta: MetaResponse): string[] => meta.presets.fil
 
 interface Props { query: QueryState; meta: MetaResponse; onChange: (q: QueryState) => void }
 
-/** The search text with its two switches, part of the header band. */
+/** The search text with its two switches. */
 export function SearchField({ query, onChange }: Omit<Props, 'meta'>) {
   const f = query.filter;
   const set = (part: Partial<QueryState['filter']>) => onChange({ ...query, filter: { ...f, ...part } });
   return (
-    <>
-      <CommitInput id="search" className="search-input mono" aria-label={t('filter.search')} placeholder={t('filter.searchHint')} value={f.q} onCommit={(q) => set({ q })} />
-      <Check label={t('filter.regex')} checked={f.regex} onChange={(regex) => set({ regex })} />
-      <Check label={t('filter.case')} checked={f.case} onChange={(c) => set({ case: c })} />
-    </>
+    <div className="search" role="search">
+      <IconSearch />
+      <CommitInput id="search" className="mono" aria-label={t('filter.search')} placeholder={t('filter.searchHint')} value={f.q} onCommit={(q) => set({ q })} />
+      <kbd aria-hidden="true">/</kbd>
+      <button type="button" className="toggle" aria-pressed={f.case} aria-label={t('filter.case')} title={t('filter.case')} onClick={() => set({ case: !f.case })}>Aa</button>
+      <button type="button" className="toggle" aria-pressed={f.regex} aria-label={t('filter.regex')} title={t('filter.regex')} onClick={() => set({ regex: !f.regex })}>.*</button>
+    </div>
   );
 }
 
 /** The inputs; every change is committed immediately, text on Enter or blur. */
-export function FilterFields({ query, meta, onChange }: Props) {
+export function FilterFields({ query, meta, onChange, open }: Props & { /** Small screens hide the filters until asked for. */ open?: boolean }) {
   const f = query.filter;
   const [field, setField] = useState('');
   const [invalid, setInvalid] = useState(false);
@@ -48,45 +51,49 @@ export function FilterFields({ query, meta, onChange }: Props) {
   };
 
   return (
-    <div className="filters">
-      <div className="filters-row">
-        <CommitInput className="grow mono" aria-label={t('filter.exclude')} placeholder={t('filter.exclude')} value={f.exclude} onCommit={(exclude) => set({ exclude })} />
-        <input type="text" className="grow mono" aria-label={t('filter.field')} aria-invalid={invalid} list="field-names" placeholder={t('filter.fieldHint')}
-          value={field} onChange={(e) => { setField(e.target.value); setInvalid(false); }} onKeyDown={(e) => e.key === 'Enter' && addField()} />
-        <datalist id="field-names">{meta.fields.map((n) => <option key={n} value={`${n}=`} />)}</datalist>
-      </div>
-      {invalid && <span className="error-text" role="alert">{t('filter.fieldInvalid')}</span>}
-      <div className="filters-row">
-        <Select ariaLabel={t('filter.range')} value={range} options={ranges.map((r) => ({ value: r, label: RANGES.includes(r) ? t(`range.${r}` as Key) : r }))}
-          onChange={(r) => onChange({ ...query, range: r === 'all' ? '' : r, from: null, to: null })} />
-        {query.range === 'custom' && (['from', 'to'] as const).map((edge) => (
-          <label key={edge} className="inline">
-            {t(`filter.${edge}`)}
-            <input type="datetime-local" step="1" value={toLocalInput(query[edge], meta.timezone)}
-              onChange={(e) => onChange({ ...query, [edge]: fromLocalInput(e.target.value, meta.timezone) })} />
-          </label>
-        ))}
-        <MultiSelect label={t('filter.sources')} options={meta.sources} selected={f.sources} onChange={(sources) => set({ sources })} />
-        <MultiSelect defaultOpen label={t('filter.levels')} options={meta.levels} selected={f.levels} onChange={(levels) => set({ levels })} />
-        {Object.entries(meta.labels).map(([label, values]) => (
-          <MultiSelect key={label} label={label} options={values} selected={f.labels[label] ?? []}
-            onChange={(v) => {
-              const labels = { ...f.labels, [label]: v };
-              if (!v.length) delete labels[label];
-              set({ labels });
-            }} />
-        ))}
-        <MultiSelect label={t('filter.columns')} options={meta.fields} selected={query.columns} onChange={(columns) => onChange({ ...query, columns })} />
-      </div>
-      {meta.presets.length > 0 && (
-        <div className="filters-row" role="group" aria-label={t('filter.presets')}>
-          <span className="subtle">{t('filter.presets')}</span>
-          {meta.presets.map((p) => (
-            <FilterChip key={p.name} label={p.name} active={presets.includes(p.name)}
-              onToggle={() => set({ presets: presets.includes(p.name) ? presets.filter((n) => n !== p.name) : [...presets, p.name] })} />
-          ))}
-        </div>
-      )}
+    <div className={`filters ${open ? 'is-open' : ''}`} role="group" aria-label={t('filter.title')}>
+      <Select ariaLabel={t('filter.range')} value={range} options={ranges.map((r) => ({ value: r, label: RANGES.includes(r) ? t(`range.${r}` as Key) : r }))}
+        onChange={(r) => onChange({ ...query, range: r === 'all' ? '' : r, from: null, to: null })} />
+      {query.range === 'custom' && (['from', 'to'] as const).map((edge) => (
+        <label key={edge} className="inline">
+          {t(`filter.${edge}`)}
+          <input type="datetime-local" step="1" value={toLocalInput(query[edge], meta.timezone)}
+            onChange={(e) => onChange({ ...query, [edge]: fromLocalInput(e.target.value, meta.timezone) })} />
+        </label>
+      ))}
+      <MultiSelect label={t('filter.levels')} options={meta.levels} selected={f.levels} onChange={(levels) => set({ levels })}
+        render={(level) => <span className={levelClass(level)}>{level.toUpperCase()}</span>} />
+      <MultiSelect label={t('filter.sources')} options={meta.sources} selected={f.sources} onChange={(sources) => set({ sources })} />
+      {Object.entries(meta.labels).map(([label, values]) => (
+        <MultiSelect key={label} label={label} options={values} selected={f.labels[label] ?? []}
+          onChange={(v) => {
+            const labels = { ...f.labels, [label]: v };
+            if (!v.length) delete labels[label];
+            set({ labels });
+          }} />
+      ))}
+      <Popover label={t('filter.more')} count={f.fields.length + (f.exclude ? 1 : 0)}>
+        {() => (
+          <div className="pop-form">
+            <Field label={t('filter.field')}>
+              {(id) => (
+                <>
+                  <input id={id} type="text" className="mono" aria-invalid={invalid} list="field-names" placeholder={t('filter.fieldHint')}
+                    value={field} onChange={(e) => { setField(e.target.value); setInvalid(false); }} onKeyDown={(e) => e.key === 'Enter' && addField()} />
+                  <datalist id="field-names">{meta.fields.map((n) => <option key={n} value={`${n}=`} />)}</datalist>
+                  {invalid && <span className="error-text" role="alert">{t('filter.fieldInvalid')}</span>}
+                  <button type="button" className="btn btn-small" disabled={!field.trim()} onClick={addField}>{t('common.add')}</button>
+                </>
+              )}
+            </Field>
+            <Field label={t('filter.exclude')}>
+              {(id) => <CommitInput id={id} className="mono" value={f.exclude} onCommit={(exclude) => set({ exclude })} />}
+            </Field>
+          </div>
+        )}
+      </Popover>
+      {meta.presets.length > 0 && <MultiSelect label={t('filter.presets')} options={meta.presets.map((p) => p.name)} selected={presets} onChange={(v) => set({ presets: v })} />}
+      <MultiSelect label={t('filter.columns')} options={meta.fields} selected={query.columns} onChange={(columns) => onChange({ ...query, columns })} />
     </div>
   );
 }
@@ -127,16 +134,5 @@ export function Chips({ query, meta, onChange }: Props) {
         <button type="button" onClick={() => onChange({ ...emptyQuery(), filter: { ...emptyQuery().filter, presets: [] }, columns: query.columns })}>{t('filter.reset')}</button>
       </li>
     </ul>
-  );
-}
-
-export function ViewPicker({ meta, onChange }: { meta: MetaResponse; onChange: (q: QueryState) => void }) {
-  if (!meta.views.length) return null;
-  return (
-    <Select ariaLabel={t('filter.views')} value="" options={[{ value: '', label: t('filter.views') }, ...meta.views.map((v) => ({ value: v.name, label: v.name }))]}
-      onChange={(name) => {
-        const view = meta.views.find((v) => v.name === name);
-        if (view) onChange({ ...emptyQuery(), filter: view.filter, range: view.range, columns: view.columns });
-      }} />
   );
 }

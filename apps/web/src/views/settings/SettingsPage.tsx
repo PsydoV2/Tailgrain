@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { MetaResponse, Settings, SettingsResponse, SourcesResponse } from '@tailgrain/shared';
 import { api, ApiFailure } from '../../lib/api';
@@ -13,7 +13,12 @@ import { SourcesTab } from './SourcesTab';
 import { FormatsTab } from './FormatsTab';
 import { AdvancedTab, GeneralTab, HistoryTab, LinksTab, PasswordTab, PresetsTab, TransferTab, ViewsTab } from './OtherTabs';
 
-const TABS = ['sources', 'formats', 'presets', 'views', 'links', 'general', 'password', 'advanced', 'history', 'transfer'] as const;
+const GROUPS = [
+  { title: 'set.groupLogs', tabs: ['sources', 'formats', 'presets', 'views', 'links'] },
+  { title: 'set.groupSystem', tabs: ['general', 'password', 'advanced'] },
+  { title: 'set.groupBackup', tabs: ['history', 'transfer'] },
+] as const;
+const TABS = GROUPS.flatMap((g) => [...g.tabs]);
 
 export function SettingsPage({ tab, query }: { tab: string | undefined; query: string }) {
   const settings = useQuery({ queryKey: ['settings'], queryFn: loadSettings, gcTime: 0 });
@@ -43,9 +48,16 @@ function Editor({ server, tab, query }: { server: SettingsResponse; tab: (typeof
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
 
+  // On small screens the tabs scroll sideways; the current one may be out of sight.
+  useEffect(() => {
+    document.querySelector('.tabs [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }, [tab]);
+
   /** Adopts the server state; `version` remounts editors with local state. */
   const reload = async () => {
     const next = await loadSettings();
+    // A new language remounts the whole app, which must not start from the old settings.
+    client.setQueryData(['settings'], next);
     setState((s) => ({ base: next.settings, draft: next.settings, revision: next.revision, version: s.version + 1 }));
     setConflict(false);
     await Promise.all(['session', 'meta', 'sources'].map((key) => client.invalidateQueries({ queryKey: [key] })));
@@ -77,7 +89,12 @@ function Editor({ server, tab, query }: { server: SettingsResponse; tab: (typeof
   return (
     <div className="page settings">
       <nav className="tabs" aria-label={t('nav.settings')}>
-        {TABS.map((x) => <a key={x} href={hashHref(`/settings/${x}`)} aria-current={x === tab ? 'page' : undefined}>{t(`set.${x}`)}</a>)}
+        {GROUPS.map((g) => (
+          <Fragment key={g.title}>
+            <div className="side-label">{t(g.title)}</div>
+            {g.tabs.map((x) => <a key={x} className="side-item" href={hashHref(`/settings/${x}`)} aria-current={x === tab ? 'page' : undefined}>{t(`set.${x}`)}</a>)}
+          </Fragment>
+        ))}
       </nav>
       <div className="stack">
         <h1>{t(`set.${tab}`)}</h1>
@@ -95,7 +112,7 @@ function Editor({ server, tab, query }: { server: SettingsResponse; tab: (typeof
         {tab === 'history' && <HistoryTab revision={state.revision} zone={state.base.general.timezone} readOnly={server.readOnly} onRestored={() => void reload()} />}
         {tab === 'transfer' && <TransferTab draft={state.draft} readOnly={server.readOnly} onImport={(s) => void save(s, state.revision)} />}
         {error && <ErrorNotice error={error} />}
-        {saved && <p role="status">{t('set.saved')}</p>}
+        {saved && <div role="status"><Notice>{t('set.saved')}</Notice></div>}
         {dirty && !server.readOnly && (
           <div className="savebar">
             <span>{t('set.unsaved')}</span>
